@@ -1,0 +1,53 @@
+SITE DO SENATUS — PROTÓTIPO PARA A SABATINA
+===========================================
+
+Abra index.html com duplo clique (não precisa de servidor nem de internet, só para as fontes).
+
+O QUE TEM
+---------
+Clone do site atual (senatus.odoo.com) com cinco novidades:
+
+1. CONQUISTAS   Quadro de honra por ano, com contadores (títulos, finais, prêmios individuais,
+                internacionais) e filtro por nível. As três mais recentes aparecem na página inicial.
+2. GESTÃO       Presidência, diretoria e lideranças das casas, com cargo, curso e casa
+                (círculo com as iniciais na cor da casa; dá para trocar por foto).
+3. FORMAÇÃO     19 vídeos reais do YouTube em 9 trilhas: Introdução ao BP, Adjudicação, Primeiras
+                falas, Extensões, Whips, Estratégia, Economia, Relações Internacionais e Finais do
+                Mundial (WUDC) para assistir. Ao clicar, o vídeo abre num player dentro do site.
+                Atenção: o player embutido só funciona com o site hospedado (https). Abrindo o
+                arquivo direto do computador, o YouTube pode recusar; aí use "Abrir no YouTube".
+4. DEBATEKEEPER Rodada BP completa: 8 falas em sequência, sinais sonoros em 1:00, 6:00, 7:00 e 7:15,
+                cores por fase, contador de POIs, registro do tempo de cada orador, falas de 7, 5 ou
+                4 min, preparação de 15 min, sorteio de posições e de moção.
+                - Tela cheia: ocupa a janela inteira (botão "Tela cheia" ou tecla F; Esc sai).
+                - Corrigir o tempo: botões −10 s / +10 s (teclas − e +) ou clique no relógio
+                  (ou tecla E) e digite o tempo, por exemplo 6:30 ou 630. Funciona também na
+                  preparação. Para corrigir uma fala anterior, clique nela na lista das 8 falas.
+5. PSEL         Página do processo seletivo com o Diagrama de Pomps completo (arquivo psel.html).
+
+DADOS FICTÍCIOS
+---------------
+Conquistas e gestão usam personagens fictícios (Cícero Monteiro, Sofia Sofista, Pinho, o Ouriço...)
+só para a apresentação. Uma faixa dourada no topo avisa isso. Os vídeos da playlist são reais.
+
+Para usar de verdade: no index.html, procure "const LOCAL" e troque as três listas pelos dados
+reais (mesmo formato). Depois apague a faixa "Protótipo para apresentação".
+Fotos da gestão: coloque o arquivo em img/ e acrescente foto:'img/nome.jpg' no integrante.
+
+LEVAR PARA O ODOO
+-----------------
+O site atual no Odoo já usa o mesmo padrão: um script com listas que preenchem blocos da página.
+Cole a seção desejada (por exemplo "v-debatekeeper") numa página nova e o bloco de script dela.
+
+HOSPEDAR PARA TESTAR
+--------------------
+Mais rápido (2 minutos, sem programar): Netlify Drop
+  1. Acesse https://app.netlify.com/drop
+  2. Arraste esta pasta inteira (Senatus-Site) para a página.
+  3. Ele gera um link https na hora. Crie uma conta grátis para o link não expirar.
+
+GitHub Pages (grátis, link fixo do tipo usuario.github.io/senatus):
+  1. Crie um repositório público em github.com (ex.: "senatus").
+  2. "Add file" > "Upload files": arraste index.html, psel.html e a pasta img.
+  3. Settings > Pages > Source: "Deploy from a branch", branch "main", pasta "/ (root)". Salve.
+  4. Em 1 a 2 minutos o site fica em https://SEU-USUARIO.github.io/senatus/

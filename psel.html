@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diagrama de Pomps</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: uma coluna de leitura (~700px) sob um frontão romano; o mapa de duas dimensões é o elemento central do resultado */
+:root{
+  --bg:#FAF7F6; --surface:#FFFFFF; --ink:#241517; --muted:#6F5B5D; --line:#E7DCDC;
+  --brand:#700000; --brand-ink:#FFFFFF; --brand-soft:#F4E7E7;
+  --farrapos:#B0303F; --almirantes:#2C5A88; --mascates:#9A6C0C; --alferes:#7B3FA0;
+  --f-display:'Cinzel','Trajan Pro',Georgia,serif;
+  --f-body:'Source Sans 3','Segoe UI',system-ui,sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#150D0E; --surface:#201516; --ink:#F3EAEA; --muted:#B5A1A3; --line:#3B2A2C;
+  --brand:#D7807F; --brand-ink:#1A0E0F; --brand-soft:#341F20;
+  --farrapos:#E8737F; --almirantes:#82B1DE; --mascates:#E2B658; --alferes:#C08ADB; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#150D0E; --surface:#201516; --ink:#F3EAEA; --muted:#B5A1A3; --line:#3B2A2C;
+  --brand:#D7807F; --brand-ink:#1A0E0F; --brand-soft:#341F20;
+  --farrapos:#E8737F; --almirantes:#82B1DE; --mascates:#E2B658; --alferes:#C08ADB; color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:720px;margin:0 auto;padding-block:20px 64px}
+.wrap.wide{max-width:1040px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:8px 18px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--brand);text-decoration:none}
+.brand svg{width:38px;height:34px}
+.brand b{font-family:var(--f-display);font-weight:700;letter-spacing:.14em;font-size:22px}
+.brand small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+nav.top{display:flex;gap:4px;flex-wrap:wrap}
+nav.top a{color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;padding:6px 10px;border-radius:6px}
+nav.top a:hover,nav.top a[aria-current="true"]{color:var(--brand);background:var(--brand-soft)}
+h1,h2,h3{text-wrap:balance;line-height:1.2}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,5vw,40px);margin:0 0 14px;letter-spacing:.02em}
+h2{font-family:var(--f-display);font-weight:700;font-size:22px;margin:36px 0 10px;letter-spacing:.03em}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:65ch}
+.eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--brand);margin-bottom:8px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+a{color:var(--brand)}
+button{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:8px;padding:12px 22px;font-weight:700;cursor:pointer;background:var(--brand);color:var(--brand-ink);font-size:16px}
+.btn.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+.btn.quiet{background:transparent;color:var(--muted);padding:8px 10px}
+.btn:focus-visible,.opt:focus-visible,.dot:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+
+/* Casas */
+.houses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0}
+.house{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;background:var(--surface);display:flex;gap:12px;align-items:flex-start}
+.crest{flex:none;width:40px;height:46px;display:grid;place-items:center;color:#fff;font-family:var(--f-display);font-weight:700;font-size:18px;
+  clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);padding-bottom:8px}
+.house h3{font-family:var(--f-display);letter-spacing:.04em}
+.house p{font-size:14px;margin:0;color:var(--muted)}
+@media (max-width:520px){.houses{grid-template-columns:1fr}}
+
+/* Pergunta */
+.progress{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--muted);margin-bottom:10px;font-variant-numeric:tabular-nums}
+.bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:26px}
+.bar i{display:block;height:100%;background:var(--brand);transition:width .3s}
+.stem-pre{font-size:14px;color:var(--muted);font-weight:600;margin-bottom:6px}
+.stem{font-size:clamp(20px,3.4vw,24px);font-weight:600;line-height:1.35;margin-bottom:22px;max-width:none}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:var(--r);padding:13px 16px;cursor:pointer;font-size:16px;line-height:1.4;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--brand)}
+.opt[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft);font-weight:600}
+.opts.likert{grid-template-columns:repeat(5,minmax(0,1fr))}
+.opts.likert .opt{text-align:center;font-size:14px;padding:12px 6px}
+@media (max-width:560px){.opts.likert{grid-template-columns:1fr}.opts.likert .opt{text-align:left;font-size:16px;padding:12px 16px}}
+.opts.stance{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.followup{margin-top:24px;padding-top:20px;border-top:1px dashed var(--line)}
+.followup .stem{font-size:18px;margin-bottom:14px}
+.bip{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:center}
+.bip .side{font-size:16px;font-weight:600;line-height:1.4;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.bip .side.r{text-align:right}
+.dots{display:flex;gap:8px}
+.dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--muted);background:transparent;cursor:pointer;padding:0}
+.dot.s1,.dot.s6{width:36px;height:36px}.dot.s2,.dot.s5{width:30px;height:30px}.dot.s3,.dot.s4{width:24px;height:24px}
+.dot:hover{border-color:var(--brand)}
+.dot[aria-pressed="true"]{background:var(--brand);border-color:var(--brand)}
+.dots{align-items:center}
+@media (max-width:620px){.bip{grid-template-columns:1fr}.bip .side.r{text-align:left}.dots{justify-content:space-between;padding:4px 4px}}
+.qfoot{display:flex;justify-content:space-between;align-items:center;margin-top:28px;gap:12px}
+
+/* Resultado */
+.result-head{display:flex;gap:18px;align-items:center;margin-bottom:8px}
+.result-head .crest{width:64px;height:74px;font-size:28px}
+.result-head h1{margin:0}
+.grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:24px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+canvas.map{width:100%;aspect-ratio:1/1;display:block;max-width:100%;touch-action:none}
+.axis{margin-bottom:18px}
+.axis .lbl{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.axis .track{height:10px;border-radius:6px;background:var(--line);position:relative;overflow:hidden}
+.axis .fill{position:absolute;top:0;bottom:0;left:0;background:var(--brand);opacity:.85}
+.aff{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:15px;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.aff .t{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.aff .t i{display:block;height:100%}
+.aff b{font-weight:600}
+.aff span{text-align:right}
+.code{font-family:var(--f-mono);font-size:13px;word-break:break-all;background:var(--brand-soft);border-radius:8px;padding:12px;user-select:all;margin:10px 0}
+.note{font-size:14px;color:var(--muted);border-left:3px solid var(--line);padding-left:12px;margin-top:16px}
+.border-box{margin-top:28px;border:2px solid var(--brand);border-radius:var(--r);padding:20px 22px;background:var(--brand-soft)}
+.border-box h3{font-family:var(--f-display);font-size:20px;margin-bottom:8px}
+.border-box ol{padding-left:20px;margin:0 0 14px;max-width:65ch}
+.border-box li{margin-bottom:6px}
+.tie-card{border:2px solid var(--brand);border-radius:var(--r);padding:24px;background:var(--brand-soft)}
+
+/* Método */
+.refs{font-size:14px;color:var(--muted);padding-left:18px}
+.refs li{margin-bottom:6px}
+
+/* Comissão */
+.adm-grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:860px){.adm-grid{grid-template-columns:1fr}}
+.ctl{margin-bottom:18px}
+.ctl label{display:flex;justify-content:space-between;font-weight:700;font-size:14px;gap:8px}
+.ctl label output{font-family:var(--f-mono);font-weight:500;color:var(--brand)}
+.ctl input[type=range]{width:100%;accent-color:var(--brand)}
+.ctl p{font-size:13px;color:var(--muted);margin:2px 0 0}
+textarea,input[type=number]{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-family:var(--f-mono);font-size:13px;padding:10px}
+input[type=number]{width:70px;padding:6px 8px}
+.dist{display:grid;grid-template-columns:110px minmax(0,1fr) 64px 84px;gap:10px;align-items:center;font-size:14px;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.dist .t{height:14px;background:var(--line);border-radius:4px;overflow:hidden;position:relative}
+.dist .t i{display:block;height:100%}
+.dist .t s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);max-height:420px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:var(--surface);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.chip{display:inline-block;padding:1px 8px;border-radius:20px;color:#fff;font-weight:700;font-size:12px}
+details{border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;background:var(--surface);margin-top:14px}
+summary{cursor:pointer;font-weight:700}
+.bank td{white-space:normal;vertical-align:top}
+.bank .mono{font-family:var(--f-mono);font-size:12px;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="wrap">
+<header class="top">
+  <a class="brand" href="#" data-go="intro" aria-label="Senatus, início">
+    <svg viewBox="0 0 100 90" aria-hidden="true" fill="currentColor"><polygon points="50,3 97,21 3,21"/><rect x="10" y="24" width="80" height="5"/><rect x="17" y="32" width="11" height="41"/><rect x="36" y="32" width="11" height="41"/><rect x="54" y="32" width="11" height="41"/><rect x="72" y="32" width="11" height="41"/><path d="M8 76h84v10c-28-4-56-4-84 0z"/></svg>
+    <span><b>SENATUS</b><small>Sociedade de Debates · UFMG</small></span>
+  </a>
+  <nav class="top" aria-label="Seções">
+    <a href="#" data-go="intro" id="nav-intro">Teste</a>
+    <a href="#metodo" data-go="metodo" id="nav-metodo">Como funciona</a>
+    <a href="#comissao" data-go="comissao" id="nav-comissao">Comissão</a>
+    <a href="index.html#psel">← Site do Senatus</a>
+  </nav>
+</header>
+
+<!-- INTRO -->
+<section id="v-intro">
+  <div class="eyebrow">Processo seletivo · Diagrama de Pomps</div>
+  <h1>Em qual casa do Senatus você se encaixa?</h1>
+  <p>São entre 16 e 28 perguntas sobre política, sociedade e situações do dia a dia. Não há resposta certa: marque o que você pensa, e não o que acha que esperamos ouvir.</p>
+  <p>Algumas perguntas têm duas etapas: primeiro a sua posição, depois o motivo que mais pesa para você. O teste se adapta às suas respostas e termina quando já tiver informação suficiente. Leva de 6 a 10 minutos.</p>
+  <div class="houses" id="house-cards"></div>
+  <div class="row">
+    <button class="btn" id="btn-start" type="button">Começar o teste</button>
+    <button class="btn ghost" id="btn-resume" type="button" hidden>Continuar de onde parei</button>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="v-quiz" hidden>
+  <div class="progress"><span id="q-count">Pergunta 1</span><span id="q-hint">entre 16 e 28 perguntas</span></div>
+  <div class="bar"><i id="q-bar" style="width:0%"></i></div>
+  <div id="q-box"></div>
+  <div class="qfoot">
+    <button class="btn quiet" id="btn-back" type="button">← Voltar</button>
+    <span class="small muted" id="q-type"></span>
+  </div>
+</section>
+
+<!-- RESULT -->
+<section id="v-result" hidden>
+  <div class="eyebrow">Seu resultado</div>
+  <div class="result-head"><div class="crest" id="r-crest">F</div><div><h1 id="r-title">Farrapos</h1><div class="muted" id="r-sub"></div></div></div>
+  <div class="grid2">
+    <div class="panel"><canvas class="map" id="r-map" aria-label="Mapa com a sua posição nos dois eixos"></canvas>
+      <p class="small muted" style="margin-top:10px">A mancha mostra onde você provavelmente está; quanto mais concentrada, mais consistentes foram suas respostas.</p></div>
+    <div>
+      <h3>Seus eixos</h3>
+      <div id="r-axes" style="margin-top:12px"></div>
+      <h3 style="margin-top:22px">Afinidade com cada casa</h3>
+      <p class="small muted">Seu perfil raramente é puro: esta é a parte de você que se parece com cada casa.</p>
+      <div id="r-aff"></div>
+      <p class="small" id="r-cert" style="margin-top:12px"></p>
+    </div>
+  </div>
+  <div class="border-box" id="r-border" hidden>
+    <div class="eyebrow">Perfil de fronteira</div>
+    <h3>Vale a pena se conhecer um pouco mais</h3>
+    <p id="r-border-text"></p>
+    <ol id="r-border-steps"></ol>
+    <button class="btn" type="button" id="btn-tie" hidden>Responder perguntas de desempate</button>
+  </div>
+  <h2>Código de resposta</h2>
+  <p>Copie este código e cole no formulário de inscrição. Ele guarda as suas respostas para que a comissão possa conferir o resultado.</p>
+  <div class="code" id="r-code"></div>
+  <div class="row"><button class="btn" id="btn-copy" type="button">Copiar código</button><span class="small muted" id="copy-msg" role="status"></span></div>
+  <p class="note">Este é um resultado preliminar. A alocação final nas casas também considera a entrevista.</p>
+  <div class="row" style="margin-top:18px"><button class="btn ghost" id="btn-restart" type="button">Refazer o teste</button></div>
+</section>
+
+<!-- MÉTODO -->
+<section id="v-metodo" hidden>
+  <div class="eyebrow">Metodologia</div>
+  <h1>Como o teste funciona</h1>
+  <h2>Dois eixos, quatro casas</h2>
+  <p>O Senatus organiza seus membros em dois eixos independentes. O primeiro vai do <b>coletivismo</b> ao <b>individualismo</b>: quem deve responder pelo bem-estar das pessoas, a comunidade e o Estado ou cada indivíduo. O segundo vai do <b>racionalismo</b> ao <b>tradicionalismo</b>: se instituições e costumes devem ser julgados por princípios e evidências ou se a experiência acumulada merece a presunção de acerto.</p>
+  <p>A pesquisa em psicologia política sustenta essa divisão em duas dimensões. Atitudes econômicas e atitudes culturais têm raízes psicológicas diferentes (Duckitt &amp; Sibley; Feldman &amp; Johnston), e quem combina posições "fora da diagonal" é uma parte grande do eleitorado (Carmines, Ensley &amp; Wagner).</p>
+  <div class="houses" id="house-cards-2"></div>
+  <h2>Perguntas que não entregam a resposta</h2>
+  <p>Escalas de concordância diretas sofrem com dois vieses conhecidos: a tendência a concordar com qualquer afirmação e a vontade de parecer coerente com um rótulo. Por isso o teste mistura cinco formatos:</p>
+  <p><b>Duas etapas.</b> Primeiro a posição, depois o motivo. Duas pessoas a favor do imposto sobre cigarro podem pensar de jeitos opostos: uma pelo custo ao SUS, outra porque vícios corroem as famílias. O motivo pesa mais que a posição.<br>
+  <b>Situações e decisões.</b> O que você faria na vida (cuidar dos pais idosos, escolher entre concurso e empresa nova) e no lugar de quem governa (onde gastar R$ 100 bilhões, o que fazer com uma estatal no prejuízo). Nenhuma opção soa "de esquerda" ou "de direita".<br>
+  <b>Qualidades na criação dos filhos.</b> A escala de Feldman &amp; Stenner, usada há décadas nas pesquisas eleitorais americanas, mede tradicionalismo sem falar de política.<br>
+  <b>Relevância moral.</b> Do Questionário de Fundamentos Morais (Graham, Haidt e colegas): o que pesa quando você julga se algo é certo ou errado.<br>
+  <b>Escalas entre duas frases.</b> Do World Values Survey e da ANES: as duas pontas são frases razoáveis, e você marca onde fica entre elas.</p>
+  <p>As afirmações de concordância são equilibradas: metade aponta para cada lado de cada eixo, o que anula a tendência a concordar com tudo.</p>
+  <h2>Como o teste se adapta</h2>
+  <p>Cada resposta tem uma posição no mapa. O teste mantém uma estimativa de onde você está (uma distribuição de probabilidade, como a mancha do resultado) e a atualiza a cada resposta, seguindo o modelo de "ponto ideal" usado para medir atitudes: escolhemos a opção mais próxima do que pensamos.</p>
+  <p>A próxima pergunta é a que mais reduz a dúvida naquele momento. Quando o teste já sabe que você é claramente coletivista, perguntas que só confirmariam isso quase não mexem na estimativa, e ele passa a buscar o que ainda está incerto, em geral a fronteira entre duas casas. É a técnica dos testes adaptativos computadorizados, como o GRE e o TOEFL, aplicada a duas dimensões. Para que nem todos recebam a mesma sequência, o teste sorteia entre as três melhores perguntas.</p>
+  <h2>Como ler o resultado</h2>
+  <p><b>Eixos:</b> quanto você pende para cada lado. <b>Afinidade:</b> a combinação dos dois eixos; alguém 70% coletivista e 60% racionalista tem 42% de afinidade com Farrapos e 28% com Almirantes. <b>Certeza:</b> a probabilidade de a sua casa principal estar certa, dadas as suas respostas.</p>
+  <h2>Referências</h2>
+  <ul class="refs">
+    <li>Atari, M. et al. (2023). Morality beyond the WEIRD: How the nomological network of morality varies across cultures. <i>Journal of Personality and Social Psychology</i>. (MFQ-2: igualdade e proporcionalidade)</li>
+    <li>Brown, A. &amp; Maydeu-Olivares, A. (2011). Item response modeling of forced-choice questionnaires. <i>Educational and Psychological Measurement</i>.</li>
+    <li>Carmines, E., Ensley, M. &amp; Wagner, M. (2012). Who fits the left-right divide? <i>American Behavioral Scientist</i>.</li>
+    <li>Duckitt, J. &amp; Sibley, C. (2009). A dual-process motivational model of ideology, politics, and prejudice. <i>Psychological Inquiry</i>.</li>
+    <li>Feldman, S. &amp; Stenner, K. (1997). Perceived threat and authoritarianism. <i>Political Psychology</i>.</li>
+    <li>Feldman, S. &amp; Johnston, C. (2014). Understanding the determinants of political ideology. <i>Political Psychology</i>.</li>
+    <li>Graham, J. et al. (2011). Mapping the moral domain. <i>Journal of Personality and Social Psychology</i>.</li>
+    <li>Kingsbury, G. &amp; Zara, A. (1989). Procedures for selecting items for computerized adaptive tests. <i>Applied Measurement in Education</i>.</li>
+    <li>Roberts, J., Donoghue, J. &amp; Laughlin, J. (2000). A general item response theory model for unfolding unidimensional polytomous responses. <i>Applied Psychological Measurement</i>.</li>
+    <li>Segall, D. (1996). Multidimensional adaptive testing. <i>Psychometrika</i>.</li>
+    <li>Triandis, H. &amp; Gelfand, M. (1998). Converging measurement of horizontal and vertical individualism and collectivism. <i>JPSP</i>.</li>
+    <li>World Values Survey, bloco de valores econômicos; ANES, escala de tradicionalismo moral.</li>
+  </ul>
+</section>
+
+<!-- COMISSÃO -->
+<section id="v-comissao" hidden>
+  <div class="eyebrow">Área da comissão</div>
+  <h1>Balancear as casas</h1>
+  <p>Cole os códigos dos candidatos, veja como eles se distribuem e mova as linhas de corte até chegar no equilíbrio que vocês querem. As posições das pessoas não mudam; muda só onde fica a fronteira entre as casas.</p>
+  <div class="adm-grid" style="margin-top:22px">
+    <div>
+      <div class="ctl"><label for="cfg-cutX">Fronteira coletivo | individual <output id="o-cutX"></output></label>
+        <input type="range" id="cfg-cutX" min="-1.5" max="1.5" step="0.05">
+        <p>Mover para a esquerda: menos gente cai em Farrapos e Almirantes.</p></div>
+      <div class="ctl"><label for="cfg-cutY">Fronteira racional | tradicional <output id="o-cutY"></output></label>
+        <input type="range" id="cfg-cutY" min="-1.5" max="1.5" step="0.05">
+        <p>Mover para baixo: menos gente cai em Farrapos e Mascates.</p></div>
+      <div class="ctl"><label for="cfg-lambda">Afunilamento <output id="o-lambda"></output></label>
+        <input type="range" id="cfg-lambda" min="0" max="1" step="0.05">
+        <p>0: mede os dois eixos com precisão igual. 1: concentra as perguntas na fronteira entre casas.</p></div>
+      <div class="ctl"><label for="cfg-conf">Certeza para encerrar <output id="o-conf"></output></label>
+        <input type="range" id="cfg-conf" min="0.6" max="0.97" step="0.01">
+        <p>O teste para mais cedo quando a casa principal atinge essa probabilidade.</p></div>
+      <div class="ctl"><label for="cfg-minQ">Mínimo de perguntas <output id="o-minQ"></output></label>
+        <input type="range" id="cfg-minQ" min="8" max="30" step="1"></div>
+      <div class="ctl"><label for="cfg-maxQ">Máximo de perguntas <output id="o-maxQ"></output></label>
+        <input type="range" id="cfg-maxQ" min="12" max="45" step="1"></div>
+      <div class="ctl"><label for="cfg-beta">Peso de cada resposta <output id="o-beta"></output></label>
+        <input type="range" id="cfg-beta" min="0.4" max="2" step="0.1">
+        <p>Mais alto: cada resposta desloca mais a estimativa e o resultado fica mais extremo.</p></div>
+      <div class="row"><button class="btn ghost" id="btn-reset-cfg" type="button">Restaurar padrão</button></div>
+      <details><summary>Publicar esta configuração</summary>
+        <p class="small" style="margin-top:8px">Os ajustes ficam salvos só neste navegador. Para valer para todos os candidatos, troque o bloco <code>CONFIG</code> no início do script do site por este:</p>
+        <textarea id="cfg-out" rows="6" readonly></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn" id="btn-copy-cfg" type="button">Copiar</button><span class="small muted" id="cfg-msg" role="status"></span></div>
+      </details>
+    </div>
+    <div>
+      <label for="adm-codes" class="small" style="font-weight:700">Códigos dos candidatos (um por linha; nome opcional antes, separado por ; ou tab)</label>
+      <textarea id="adm-codes" rows="5" placeholder="Maria Souza; SNT1-..."></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="btn-score" type="button">Calcular</button>
+        <button class="btn ghost" id="btn-sim" type="button">Carregar 80 candidatos de exemplo</button>
+        <span class="small muted" id="adm-msg" role="status"></span>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <canvas class="map" id="adm-map" aria-label="Dispersão dos candidatos com as linhas de corte"></canvas>
+        <p class="small muted" style="margin-top:8px">Arraste as linhas tracejadas para mover as fronteiras.</p>
+      </div>
+      <h3 style="margin-top:20px">Composição da sociedade</h3>
+      <p class="small muted">Informe quantos membros cada casa tem hoje, a composição que vocês querem depois do PSEL e quantas vagas existem. O site calcula quantos novos membros cada casa precisa receber e transforma isso na meta dos candidatos.</p>
+      <div class="tablebox" style="max-height:none">
+        <table id="comp-table"></table>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label class="small" for="comp-vagas" style="font-weight:700">Vagas neste PSEL</label>
+        <input type="number" id="comp-vagas" min="1" max="500">
+        <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="comp-auto"> Reajustar as fronteiras automaticamente a cada novo cálculo</label>
+      </div>
+      <p class="small" id="comp-msg" style="margin-top:8px"></p>
+      <h3 style="margin-top:20px">Distribuição dos candidatos</h3>
+      <p class="small muted">A barra mostra como os candidatos estão sendo classificados hoje; o traço fino marca a meta. As metas vêm da composição acima, mas podem ser editadas à mão.</p>
+      <div id="adm-dist"></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="btn-fit" type="button">Ajustar fronteiras às metas</button><span class="small muted" id="fit-msg" role="status"></span></div>
+      <h3 style="margin-top:22px">Candidatos</h3>
+      <div class="tablebox"><table id="adm-table"></table></div>
+      <div class="row" style="margin-top:8px"><button class="btn ghost" id="btn-csv" type="button">Copiar tabela (CSV)</button><span class="small muted" id="csv-msg" role="status"></span></div>
+    </div>
+  </div>
+  <details><summary>Banco de perguntas e posições das respostas</summary>
+    <p class="small" style="margin-top:8px">Cada opção tem uma posição (x, y): x negativo é coletivista e positivo é individualista; y negativo é racionalista e positivo é tradicionalista. Para mudar o peso de uma pergunta, altere <code>w</code> no banco. Novas perguntas entram sempre no fim da lista, para não invalidar códigos antigos.</p>
+    <div class="tablebox" style="max-height:520px"><table class="bank" id="bank-table"></table></div>
+  </details>
+</section>
+</div>
+
+<script>
+/* ===================== CONFIGURAÇÃO (a comissão edita aqui) ===================== */
+const CONFIG = {
+  cutX: 0,      // fronteira coletivo|individual
+  cutY: 0,      // fronteira racional|tradicional
+  lambda: 0.6,  // afunilamento: 0 = precisão nos eixos, 1 = foco na fronteira entre casas
+  conf: 0.85,   // probabilidade da casa principal para encerrar
+  sdMax: 0.55,  // incerteza máxima em cada eixo para encerrar
+  minQ: 16, maxQ: 28,
+  beta: 1.0,    // peso de cada resposta
+  showHouse: true,
+  tieBreak: true, // oferece perguntas de desempate a quem termina no centro
+  tieConf: 0.6,   // abaixo desta certeza, a pessoa é considerada de fronteira
+  tieMax: 8       // máximo de perguntas de desempate
+};
+/* ================================================================================ */
+
+const HOUSES = {
+  F:{name:'Farrapos',  animal:'Lobo',   desc:'Coletivistas e racionalistas', v:'--farrapos'},
+  A:{name:'Almirantes',animal:'Leão',   desc:'Coletivistas e tradicionalistas', v:'--almirantes'},
+  M:{name:'Mascates',  animal:'Ouriço', desc:'Individualistas e racionalistas', v:'--mascates'},
+  L:{name:'Alferes',   animal:'Touro',  desc:'Individualistas e tradicionalistas', v:'--alferes'}
+};
+const HK = ['F','A','M','L'];
+const houseOf = (x,y,cx,cy) => x<cx ? (y<cy?'F':'A') : (y<cy?'M':'L');
+
+/* ---------- Banco de perguntas ----------
+   x: coletivo (-) ↔ individual (+)    y: racional (-) ↔ tradicional (+)
+   NÃO reordenar: os códigos dependem da posição. Acrescente sempre no fim. */
+const S5=[-1.5,-0.75,0,0.75,1.5], S6=[-1.5,-0.9,-0.3,0.3,0.9,1.5];
+const LIK=['Discordo totalmente','Discordo em parte','Neutro','Concordo em parte','Concordo totalmente'];
+const REL=['Nada','Pouco','Mais ou menos','Bastante','Muito'];
+const L=(id,q,dx,dy,w)=>({id,t:'L',q,w:w||1,opts:LIK.map((l,k)=>({l,p:[S5[k]*dx,S5[k]*dy]}))});
+const R=(id,q,dx,dy,w)=>({id,t:'R',q,w:w||1,opts:REL.map((l,k)=>({l,p:[S5[k]*dx,S5[k]*dy]}))});
+const B=(id,left,right,dx,dy,w)=>({id,t:'B',q:'Onde você fica entre estas duas frases?',left,right,w:w||1,opts:S6.map((s,k)=>({l:String(k+1),p:[s*dx,s*dy]}))});
+const C=(id,a,b,w)=>({id,t:'C',q:'Qual destas qualidades é mais importante uma criança aprender?',w:w||1,opts:[{l:a,p:[0,-1]},{l:b,p:[0,1]},{l:'As duas igualmente',p:[0,0]}]});
+const F=(id,q,o,w)=>({id,t:'F',q,w:w||1,opts:o.map(([l,x,y])=>({l,p:[x,y]}))});
+const D=(id,q,o,w)=>({id,t:'D',q,w:w||1.2,opts:o.map(([l,x,y])=>({l,p:[x,y]}))});
+const P=(id,q,st,w)=>({id,t:'P',q,w:w||1,opts:st.map(s=>({l:s.l,p:s.p,next:s.next?s.next.map(([l,x,y])=>({l,p:[x,y]})):null}))});
+
+const BANK = [
+P('imposto_seletivo','A reforma tributária criou um imposto extra (o "imposto seletivo") sobre cigarro, bebida alcoólica e refrigerante. Você é a favor?',[
+ {l:'Sou a favor',p:[-0.2,0],next:[
+  ['Quem adoece por esses produtos gera custo para o SUS; é justo que o preço inclua esse custo.',-0.6,-0.7],
+  ['Vícios corroem famílias e comunidades; é papel da lei desestimulá-los.',-0.3,1.1],
+  ['É uma forma de arrecadar menos danosa do que tributar trabalho ou renda.',0.9,-0.5],
+  ['O dinheiro deveria financiar saúde pública e prevenção.',-1.1,-0.1]]},
+ {l:'Sou contra',p:[0.2,0],next:[
+  ['Pesa mais no bolso de quem é pobre.',-1.0,0],
+  ['Adultos têm o direito de decidir o que consomem.',1.1,-0.6],
+  ['Mais imposto quase sempre vira mais gasto ineficiente do governo.',1.0,0.2],
+  ['Uma cerveja ou um refrigerante fazem parte da cultura; não cabe ao governo reeducar ninguém.',0.4,0.8]]}]),
+P('aplicativos','Motoristas e entregadores de aplicativo deveriam ter carteira assinada (CLT) obrigatória?',[
+ {l:'Sim',p:[-0.3,0],next:[
+  ['Sem proteção, todo o risco do negócio fica com o trabalhador.',-1.0,-0.3],
+  ['Trabalho digno precisa de estabilidade para sustentar uma família.',-0.6,0.9],
+  ['A lei trabalhista existe para equilibrar uma negociação desigual.',-1.0,-0.6]]},
+ {l:'Não',p:[0.3,0],next:[
+  ['Muitos preferem a flexibilidade; a escolha deve ser deles.',1.1,-0.4],
+  ['Encareceria o serviço e reduziria as vagas.',0.8,-0.5],
+  ['Melhor que se organizem em cooperativas e associações próprias do que depender do Estado.',-0.5,0.7]]}]),
+P('homeschooling','Pais deveriam poder educar os filhos em casa (ensino domiciliar), sem matriculá-los numa escola?',[
+ {l:'Sim',p:[0.3,0.2],next:[
+  ['A educação dos filhos é, antes de tudo, responsabilidade da família.',0.2,1.2],
+  ['Cada família deve escolher o método que achar melhor; filho não é propriedade do Estado.',1.2,-0.2],
+  ['Mais opções geram inovação na educação.',0.8,-0.8]]},
+ {l:'Não',p:[-0.3,-0.2],next:[
+  ['A escola expõe a criança a visões de mundo diferentes das dos pais.',-0.3,-1.1],
+  ['A escola forma a convivência e a identidade comum de um povo.',-0.8,0.6],
+  ['Sem fiscalização, crianças vulneráveis ficariam desprotegidas.',-0.9,-0.2]]}]),
+P('estatua','Uma praça tem a estátua de um personagem histórico hoje associado a violências, como um bandeirante. O que fazer?',[
+ {l:'Retirar',p:[0,-0.4],next:[
+  ['Homenagens públicas devem refletir os valores de hoje.',0,-1.0],
+  ['O espaço público deve acolher os grupos que foram vítimas dessa história.',-0.8,-0.6]]},
+ {l:'Manter, com uma placa explicando o contexto',p:[0,0],next:[
+  ['Preserva a obra e atualiza o seu significado.',0,-0.4],
+  ['É um meio-termo que evita dividir a comunidade.',-0.4,0.5]]},
+ {l:'Manter como está',p:[0,0.4],next:[
+  ['A história de um povo não se apaga; ela se entende.',0,1.1],
+  ['Não cabe ao governo reescrever a memória da cidade.',0.6,0.6]]}]),
+P('doacao_orgaos','Todo brasileiro deveria ser doador de órgãos automaticamente após a morte, a menos que tenha registrado recusa?',[
+ {l:'Sim',p:[-0.2,-0.2],next:[
+  ['Salvaria milhares de vidas; o benefício coletivo é enorme.',-1.0,-0.3],
+  ['Funciona: países que adotaram essa regra têm muito mais doadores.',0,-1.1]]},
+ {l:'Não',p:[0.2,0.2],next:[
+  ['O corpo pertence à pessoa; o consentimento tem que ser ativo.',1.1,-0.3],
+  ['A família deve ter a palavra final sobre os seus mortos.',-0.3,1.1],
+  ['Não gosto de dar esse tipo de poder ao Estado.',0.8,0.3]]}]),
+P('servico_obrigatorio','O Brasil deveria ter um serviço obrigatório de um ano para todos os jovens (militar ou civil, à escolha)?',[
+ {l:'Sim',p:[-0.2,0.2],next:[
+  ['Cria senso de dever e de pertencimento ao país.',-0.5,1.1],
+  ['Faz jovens de classes sociais diferentes conviverem.',-1.0,-0.3],
+  ['Disciplina e rotina formam caráter.',0.1,1.0]]},
+ {l:'Não',p:[0.2,-0.2],next:[
+  ['O Estado não tem direito sobre um ano da vida de ninguém.',1.2,-0.2],
+  ['É caro; o mesmo dinheiro renderia mais em educação.',-0.3,-0.9],
+  ['Obrigar não é o jeito de formar cidadãos.',0.4,-0.7]]}]),
+P('heranca','Um pai quer deixar toda a herança para o filho que cuidou dele na velhice, deixando os outros filhos de fora. Ele deveria poder fazer isso?',[
+ {l:'Sim',p:[0.3,0],next:[
+  ['O patrimônio é dele; ele decide.',1.2,-0.2],
+  ['É justo recompensar quem se dedicou.',0.7,0.4]]},
+ {l:'Não',p:[-0.3,0],next:[
+  ['Todos os filhos têm o mesmo direito; a família é uma unidade.',-0.3,1.0],
+  ['Herança concentrada aumenta a desigualdade.',-1.1,-0.4],
+  ['Protege os filhos mais vulneráveis e evita brigas.',-0.6,0.3]]}]),
+P('cannabis','A maconha para uso adulto deveria ser legal e vendida em lojas regulamentadas?',[
+ {l:'Sim',p:[0.1,-0.3],next:[
+  ['Adultos decidem sobre o próprio corpo.',1.1,-0.6],
+  ['A guerra às drogas prende sobretudo pobres e negros.',-1.0,-0.6],
+  ['A experiência de outros países mostra que regular reduz danos.',0,-1.1],
+  ['Criaria empregos, negócios e arrecadação.',0.8,-0.3]]},
+ {l:'Não',p:[-0.1,0.3],next:[
+  ['Enfraquece valores e a estrutura das famílias.',-0.2,1.2],
+  ['O custo para a saúde pública recairia sobre todos.',-0.8,0.2],
+  ['Mudanças desse porte deveriam vir devagar, testadas aos poucos.',0,0.8],
+  ['Não confio que o governo regularia isso bem.',0.7,0.3]]}]),
+P('renda_basica','Uma renda básica igual para todos, sem condições, deveria substituir os programas sociais atuais?',[
+ {l:'Sim',p:[0,-0.2],next:[
+  ['Acaba com a burocracia; cada um gasta como achar melhor.',1.0,-0.6],
+  ['Garante dignidade como um direito de todos.',-1.1,-0.4]]},
+ {l:'Não',p:[0,0.2],next:[
+  ['Desestimularia o trabalho, que dá sentido à vida.',0.3,1.0],
+  ['Programas focados ajudam mais quem mais precisa.',-0.8,-0.3],
+  ['Aumentaria os impostos sobre quem produz.',1.0,0.1],
+  ['A primeira rede de apoio deve ser a família e a comunidade.',0,1.0]]}]),
+P('suicidio_assistido','Pacientes terminais deveriam poder pedir ajuda médica para encerrar a própria vida?',[
+ {l:'Sim',p:[0.1,-0.3],next:[
+  ['Cada pessoa é dona da própria vida.',0.9,-0.7],
+  ['Prolongar um sofrimento sem cura não tem justificativa racional.',-0.1,-1.0]]},
+ {l:'Não',p:[-0.1,0.3],next:[
+  ['A vida tem um valor que não depende da nossa vontade.',0,1.2],
+  ['Pobres e idosos poderiam ser pressionados a "não dar trabalho".',-0.9,0.1],
+  ['Antes disso, o SUS precisa garantir cuidados paliativos.',-0.8,-0.1]]}]),
+P('penas','As penas para crimes violentos no Brasil deveriam ser:',[
+ {l:'Mais duras',p:[0,0.3],next:[
+  ['A sociedade precisa ver que a lei é levada a sério.',0,1.0],
+  ['Quem escolhe o crime deve arcar com a escolha.',0.9,0.3],
+  ['As vítimas, quase sempre pobres, merecem proteção.',-0.6,0.4]]},
+ {l:'Como estão, mas cumpridas de verdade',p:[0,0.1],next:null},
+ {l:'Mais voltadas à reabilitação',p:[0,-0.3],next:[
+  ['Os dados mostram que prisão mais longa não reduz o crime.',0,-1.0],
+  ['O crime nasce, em grande parte, da desigualdade.',-1.0,-0.4],
+  ['Todo ser humano pode se redimir.',-0.4,0.6]]}]),
+P('feriado','Sua cidade quer trocar o feriado do santo padroeiro por mais um dia útil, para estimular a economia. Você é:',[
+ {l:'A favor',p:[0.1,-0.3],next:[
+  ['Mais um dia de trabalho beneficia todo mundo.',0.7,-0.4],
+  ['Um Estado laico não deveria ter feriados religiosos.',-0.2,-1.0]]},
+ {l:'Contra',p:[-0.1,0.3],next:[
+  ['Festas e tradições locais fazem a identidade da cidade.',-0.3,1.1],
+  ['Os trabalhadores perderiam um dia de descanso.',-1.0,0],
+  ['O comércio local lucra com a festa.',0.7,0.2]]}]),
+P('bairro_historico','Num bairro de casas antigas, a prefeitura quer liberar prédios altos para baratear a moradia. Você é:',[
+ {l:'A favor',p:[0.2,-0.3],next:[
+  ['Mais oferta de imóveis baixa o preço; o mercado resolve.',1.0,-0.6],
+  ['Cidade densa é mais eficiente e sustentável.',-0.3,-0.9],
+  ['O dono do terreno deve poder construir o que quiser.',1.1,-0.2]]},
+ {l:'Contra',p:[-0.2,0.3],next:[
+  ['O caráter do bairro e a memória da cidade valem mais.',0,1.1],
+  ['Só beneficiaria construtoras, não quem precisa de moradia.',-1.0,0],
+  ['Os moradores do bairro deveriam ter poder de veto.',-0.4,0.5]]}]),
+P('redes_sociais','As redes sociais deveriam responder na Justiça por conteúdos falsos que circulam nelas?',[
+ {l:'Sim',p:[-0.2,0],next:[
+  ['A desinformação ameaça a democracia.',-0.4,-0.6],
+  ['Elas lucram com o engajamento; devem pagar pelo dano.',-1.0,-0.1],
+  ['Conteúdos que destroem a moral e as famílias precisam de controle.',-0.1,1.0]]},
+ {l:'Não',p:[0.2,0],next:[
+  ['Quem decide o que é falso? O risco de censura é maior.',0.9,0.2],
+  ['Cada adulto deve filtrar o que consome.',1.0,-0.5]]}]),
+P('religiao_debate','Argumentos religiosos são válidos num debate público sobre leis?',[
+ {l:'Sim',p:[0,0.3],next:[
+  ['A religião é fonte legítima de moral para milhões de pessoas.',0,1.0],
+  ['Excluir argumentos religiosos é uma forma de intolerância.',0.3,0.5]]},
+ {l:'Não',p:[0,-0.3],next:[
+  ['Leis devem se apoiar em razões que qualquer pessoa possa aceitar.',0,-1.1],
+  ['O Estado laico exige essa separação.',-0.2,-0.8]]}]),
+F('cerca','Num clube que você frequenta há uma regra antiga cujo motivo ninguém lembra mais. O que deveria acontecer?',[
+ ['Manter a regra até descobrir por que ela foi criada.',0,1.0],
+ ['Revogar: se ninguém consegue justificá-la, não deve existir.',0.2,-1.1],
+ ['Colocar em votação entre os sócios.',-0.6,-0.2],
+ ['Deixar cada sócio decidir se segue ou não.',1.0,-0.3]]),
+F('trabalho_grupo','Num trabalho em grupo da faculdade, uma pessoa fez 60% do trabalho e outra quase nada. Qual seria a nota mais justa?',[
+ ['A mesma para todos: o grupo responde junto.',-1.0,0.2],
+ ['Proporcional ao que cada um fez.',1.0,-0.1],
+ ['A mesma nota, e o grupo resolve isso internamente.',-0.4,0.6],
+ ['O professor deveria avaliar cada um individualmente desde o início.',0.8,-0.5]]),
+F('cotas','Nas universidades públicas, o principal critério de reserva de vagas deveria ser:',[
+ ['Renda familiar',-0.6,0],
+ ['Raça e renda combinadas',-0.8,-0.7],
+ ['Ter estudado em escola pública',-0.6,0.2],
+ ['Nenhum: só a nota do vestibular',1.0,0.3],
+ ['Sorteio entre quem passar de uma nota mínima',-0.2,-0.9]]),
+F('greve','Professores da rede pública fazem greve por salário e os alunos ficam dois meses sem aula. Sua reação mais próxima:',[
+ ['Apoio a greve: é o único instrumento que eles têm.',-1.0,-0.2],
+ ['Entendo, mas deveria haver limites para não prejudicar os alunos.',-0.2,0.3],
+ ['Os dias parados deveriam ser descontados do salário.',0.9,0.2],
+ ['Serviços essenciais como a educação não deveriam poder parar.',0.3,0.9]]),
+F('aposentadoria','Você preferiria que a sua aposentadoria dependesse de:',[
+ ['Uma conta individual que eu mesmo(a) vou acumulando.',1.0,-0.1],
+ ['Um pacto entre gerações: quem trabalha hoje sustenta quem já se aposentou.',-0.9,0.4],
+ ['Um piso garantido pelo Estado mais uma conta individual.',0.2,-0.3]]),
+F('imigracao','Uma cidade pequena passa a receber muitos imigrantes venezuelanos. A melhor política é:',[
+ ['Acolher, com recursos públicos para moradia, idioma e trabalho.',-1.0,-0.5],
+ ['Deixar o mercado de trabalho absorvê-los, sem auxílio especial.',1.0,-0.3],
+ ['Controlar o ritmo de chegada para preservar o jeito de viver da cidade.',0,1.0],
+ ['Garantir que os moradores tenham prioridade nos serviços públicos.',-0.4,0.8]]),
+C('filhos1','Independência','Respeito pelos mais velhos'),
+C('filhos2','Curiosidade','Boas maneiras'),
+C('filhos3','Pensar por conta própria','Obediência'),
+C('filhos4','Ser atencioso(a) com os outros','Ser bem-comportado(a)'),
+R('mf_autoridade','Se alguém demonstrou falta de respeito por uma autoridade.',0,1.0),
+R('mf_pureza','Se alguém fez algo degradante, mesmo sem prejudicar ninguém.',0,1.0),
+R('mf_lealdade','Se alguém traiu o próprio grupo.',-0.3,0.8),
+R('mf_tradicao','Se a atitude está de acordo com as tradições da sociedade.',0,1.0),
+R('mf_consentimento','Se alguém foi prejudicado sem ter consentido.',0.4,-0.6,0.7),
+R('mf_igualdade','Se alguém terminou com muito menos do que os outros.',-0.9,-0.2),
+R('mf_proporcao','Se alguém recebeu algo sem ter feito por merecer.',0.8,0.3),
+B('b_sustento','O governo deve garantir que todos tenham o necessário para viver.','Cada pessoa deve se responsabilizar pelo próprio sustento.',1,0),
+B('b_renda','As rendas deveriam ser mais iguais.','Diferenças maiores de renda são necessárias para incentivar o esforço.',1,0),
+B('b_propriedade','O Estado deveria ser dono de mais empresas e indústrias.','Empresas e indústrias deveriam ser mais privadas.',1,0),
+B('b_moral','Devemos ajustar nossa ideia do que é moral conforme o mundo muda.','A sociedade é que deve se ajustar a uma moral estável.',0,1),
+B('b_mudanca','Mudar a sociedade a partir de princípios claros, mesmo que isso rompa com o passado.','Mudar a sociedade aos poucos, preservando o que já funciona.',0,1),
+L('l_merito','Em geral, quem trabalha mais duro deveria acabar mais rico do que os outros.',0.9,0.1),
+L('l_igualdade','O mundo seria melhor se a riqueza fosse dividida de forma mais igual, mesmo que o total fosse um pouco menor.',-1.0,0),
+L('l_depender','Prefiro depender de mim mesmo(a) do que dos outros.',0.6,0,0.7),
+L('l_lucro','Empresas que lucram muito têm obrigação de devolver parte disso à comunidade, além dos impostos.',-0.8,0.1),
+L('l_pobres','A maioria dos pobres no Brasil estaria melhor se o governo interferisse menos na economia.',1.0,0),
+L('l_estatais','Serviços como água e energia funcionam melhor nas mãos do Estado do que de empresas privadas.',-0.9,0),
+L('l_competicao','A competição traz à tona o melhor das pessoas.',0.8,0),
+L('l_sorte','A origem social e a sorte explicam mais o sucesso de alguém do que o esforço.',-0.9,-0.1),
+L('l_costumes','Costumes que sobreviveram a muitas gerações carregam uma sabedoria que nem sempre percebemos.',0,1.0),
+L('l_resultados','Instituições devem ser julgadas pelos resultados que produzem hoje, não pela sua história.',0,-0.9),
+L('l_religiao','A religião tem um papel importante em manter a sociedade unida.',-0.1,1.0),
+L('l_especialistas','Quando especialistas e o senso comum discordam, geralmente devemos seguir os especialistas.',0,-0.8),
+L('l_reformas','Grandes problemas sociais exigem reformas profundas, não ajustes graduais.',-0.3,-0.8),
+L('l_casamento','Não há nada de errado em casais terem filhos sem se casar.',0.1,-0.8),
+L('l_limites','Antes de tudo, as crianças precisam de limites claros e disciplina.',0,0.8),
+L('l_familia_estado','Um país forte depende de famílias fortes e de um Estado que as proteja.',-0.6,0.8),
+L('l_lei_injusta','Se uma lei me parece injusta, não me sinto obrigado(a) a segui-la.',0.5,-0.6,0.7),
+L('l_industria','O Estado deve liderar o desenvolvimento do país, protegendo a indústria nacional.',-0.8,0.4),
+L('l_ordem_mercado','O Estado deve ser forte na segurança e mínimo na economia.',0.9,0.7),
+L('l_universal','Alguns valores morais valem para qualquer época e cultura.',0,0.6,0.6),
+/* --- Situações de vida: o que você faria --- */
+P('v_emprego','Você recebe duas propostas: um concurso público estável com salário médio, ou uma empresa nova que paga 40% a mais, dá participação nos lucros, mas pode fechar em dois anos. Qual você escolhe?',[
+ {l:'O concurso',p:[-0.2,0.2],next:[
+  ['Estabilidade me permite planejar e cuidar da família.',-0.1,0.9],
+  ['Quero trabalhar servindo o público.',-0.9,-0.1],
+  ['Risco alto não compensa; prefiro o seguro.',0.2,0.5]]},
+ {l:'A empresa nova',p:[0.3,-0.2],next:[
+  ['Quero que minha renda dependa do meu desempenho.',1.0,0],
+  ['Gosto de construir algo que ainda não existe.',0.3,-0.8],
+  ['Se der errado, eu me viro; ninguém precisa me garantir nada.',0.9,0.2]]}]),
+F('v_pais_idosos','Seus pais envelheceram e precisam de cuidado diário. O que você faria?',[
+ ['Levaria os dois para morar comigo.',-0.3,1.0],
+ ['Pagaria um cuidador ou uma boa casa de repouso, com o meu dinheiro.',0.8,-0.4],
+ ['Organizaria um revezamento entre os irmãos.',-0.7,0.4],
+ ['Cobraria do poder público um centro-dia para idosos.',-1.0,-0.4]]),
+F('v_empresa_familia','Você herdou a pequena empresa do seu avô. Ela dá pouco lucro, e uma grande rede quer comprá-la e demitir metade dos funcionários antigos. O que faz?',[
+ ['Vendo: é a decisão economicamente racional.',0.9,-0.5],
+ ['Mantenho como está: é a história da família.',-0.2,1.0],
+ ['Transformo numa cooperativa dos próprios funcionários.',-1.0,-0.2],
+ ['Mantenho o nome e a equipe, mas modernizo tudo.',0.4,0.4]]),
+F('v_escola_filho','Você vai escolher a escola do seu filho e pode pagar qualquer uma. Qual escolhe?',[
+ ['A escola pública do bairro, onde ele convive com todo mundo.',-0.8,0],
+ ['A particular com as melhores notas no ENEM.',0.8,-0.2],
+ ['Uma escola religiosa ou tradicional, com disciplina forte.',0.1,1.0],
+ ['Uma escola alternativa, em que a criança escolhe o que estudar.',0.1,-1.0]]),
+F('v_condominio','A assembleia do seu prédio aprovou, por maioria, proibir cachorros nas áreas comuns. Você tem um cachorro. O que faz?',[
+ ['Cumpro: a regra foi decidida e vale para todos.',-0.2,0.8],
+ ['Cumpro, mas articulo os vizinhos para mudar na próxima assembleia.',-0.5,-0.2],
+ ['Ignoro: o prédio não manda no meu cachorro.',1.0,-0.3],
+ ['Proponho um meio-termo prático, como horários ou uma área cercada.',0.1,-0.7]],0.8),
+F('v_dinheiro','Você recebeu R$ 50 mil inesperadamente. Qual é a primeira coisa que faz?',[
+ ['Invisto para fazer o dinheiro render.',0.9,-0.2],
+ ['Ajudo meus pais ou parentes que precisam.',-0.4,0.8],
+ ['Doo uma parte para uma causa social.',-1.0,-0.3],
+ ['Dou entrada num imóvel, pensando no futuro da família.',0.4,0.6]],0.7),
+F('v_amigo','Um amigo próximo cometeu uma pequena fraude na empresa em que vocês dois trabalham. O que você faz?',[
+ ['Converso com ele em particular, mas não denuncio.',-0.3,0.8],
+ ['Denuncio: a regra tem que valer para todos.',-0.2,-0.6],
+ ['Dou um prazo para ele corrigir; se não corrigir, denuncio.',0,-0.2],
+ ['Não é problema meu; cada um responde pelos próprios atos.',0.9,0]],0.7),
+/* --- No lugar de quem decide --- */
+F('g_orcamento','Você é presidente e tem R$ 100 bilhões extras para um único destino. Qual escolhe?',[
+ ['Reduzir impostos.',1.0,0],
+ ['Ampliar programas de transferência de renda.',-1.0,-0.2],
+ ['Segurança pública e polícia.',0.2,0.9],
+ ['Ciência, tecnologia e universidades.',-0.3,-1.0],
+ ['Investimento de estatais em infraestrutura.',-0.8,0.3],
+ ['Abater a dívida pública.',0.8,0.3]]),
+F('g_pandemia','Surge uma nova pandemia e você é governador. Qual é a sua medida principal?',[
+ ['Fechar o comércio por algumas semanas, seguindo os modelos dos epidemiologistas.',-0.6,-0.8],
+ ['Informar bem a população e deixar cada um decidir como se proteger.',1.0,-0.2],
+ ['Proteger idosos e doentes e manter a economia funcionando.',0.6,0.3],
+ ['Apoiar igrejas, associações e famílias para organizarem a ajuda local.',-0.2,0.9]]),
+F('g_estatal','Uma estatal de energia dá prejuízo há dez anos. Você é o ministro responsável. O que faz?',[
+ ['Privatizo.',1.0,-0.2],
+ ['Mantenho estatal, mas com metas técnicas e gestão profissional.',-0.5,-0.8],
+ ['Mantenho: energia é patrimônio estratégico do país.',-0.6,0.9],
+ ['Vendo parte das ações na bolsa, mantendo o controle do Estado.',0.3,-0.3]]),
+F('g_crime_bairro','Você é prefeito e os crimes aumentaram muito num bairro pobre. Qual é a primeira medida?',[
+ ['Mais policiamento nas ruas.',0.1,0.9],
+ ['Escola em tempo integral e esporte para os jovens.',-0.8,-0.3],
+ ['Mapear os dados e concentrar câmeras e iluminação onde os crimes acontecem.',0,-1.0],
+ ['Facilitar que os moradores tenham meios de se defender.',1.0,0.6],
+ ['Fortalecer igrejas e associações de moradores do bairro.',-0.3,0.8]]),
+F('g_comunidade','Uma comunidade tradicional (indígena ou quilombola) segue regras próprias de herança que contrariam a lei geral. Você é o juiz. O que decide?',[
+ ['Respeito o costume da comunidade.',-0.5,0.9],
+ ['Aplico a lei, que deve ser igual para todos.',0.2,-0.7],
+ ['Deixo cada membro escolher se segue o costume ou a lei.',1.0,-0.4],
+ ['Peço que o Congresso crie uma regra específica para esses casos.',-0.3,-0.2]]),
+F('g_reformas','Você assume o governo com ampla maioria no Congresso. Qual é a sua estratégia?',[
+ ['Aprovar todas as grandes reformas no primeiro ano, enquanto há apoio.',-0.1,-0.9],
+ ['Testar cada reforma em projetos-piloto e ampliar só o que funcionar.',0,-0.6],
+ ['Mudar pouco e com cuidado, preservando as instituições que funcionam.',0,1.0],
+ ['Devolver poder e recursos para estados e municípios decidirem.',0.6,0.4]]),
+F('g_cultura','Você é ministro da Cultura e tem R$ 1 bilhão para distribuir. Onde coloca?',[
+ ['Festas populares e preservação do patrimônio histórico.',-0.3,1.0],
+ ['Produções novas e experimentais.',-0.2,-0.9],
+ ['Em lugar nenhum: a cultura deve se sustentar com o próprio público.',1.0,0],
+ ['Num vale-cultura para cada cidadão gastar onde quiser.',0.6,-0.5]]),
+F('g_meta','Você pode cumprir uma única meta para o Brasil nos próximos dez anos. Qual escolhe?',[
+ ['Crescer 4% ao ano, mesmo que a desigualdade continue igual.',1.0,0],
+ ['Reduzir a desigualdade pela metade, mesmo crescendo só 1% ao ano.',-1.0,0],
+ ['Reduzir a criminalidade pela metade.',0.1,0.8],
+ ['Colocar a educação brasileira entre as 20 melhores do mundo.',-0.2,-0.7]]),
+F('g_prioridade','Qual destas deveria ser a prioridade do país nos próximos anos?',[
+ ['Manter a ordem.',0,1.0],
+ ['Dar às pessoas mais voz nas decisões do governo.',-0.4,-0.6],
+ ['Combater o aumento dos preços.',0.3,0.3],
+ ['Proteger a liberdade de expressão.',0.6,-0.6]]),
+/* --- Relevância moral com direção racionalista (equilibra o formato R contra o viés de concordar com tudo) --- */
+R('mf_evidencia','Se a decisão foi tomada com base em evidências e dados.',0,-1.0),
+R('mf_justificavel','Se a regra pode ser justificada com argumentos que qualquer pessoa aceitaria.',0,-1.0),
+/* --- Desempate: escolhas forçadas, sem meio-termo, usadas só para quem termina no centro --- */
+D('d_pais','Se você tivesse que escolher um país para viver, qual seria?',[
+ ['Impostos altos e serviços públicos excelentes para todos.',-1.2,0],
+ ['Impostos baixos, e cada um contrata os serviços que quiser.',1.2,0]]),
+D('d_justa','O que é mais importante numa sociedade justa?',[
+ ['Que ninguém fique muito para trás.',-1.2,0],
+ ['Que cada um colha o que plantou.',1.2,0]]),
+D('d_instinto','Diante de um grande problema social, qual é o seu primeiro instinto?',[
+ ['Isso exige uma solução coletiva, do Estado ou da comunidade.',-1.1,0],
+ ['Isso se resolve melhor dando liberdade e responsabilidade a cada um.',1.1,0]]),
+D('d_tradicao','Diante de uma tradição cujo sentido você não entende, você:',[
+ ['Respeita: provavelmente existe uma razão que você ainda não vê.',0,1.2],
+ ['Questiona: se não há razão clara, ela pode mudar.',0,-1.2]]),
+D('d_convicao','O que mais orienta as suas convicções morais?',[
+ ['Princípios que eu consigo justificar racionalmente.',0,-1.2],
+ ['Valores que herdei da família, da fé ou da comunidade.',0,1.2]]),
+D('d_mudanca','Mudança social rápida é, em geral:',[
+ ['Um risco: o que levou séculos para se formar se perde fácil.',0,1.2],
+ ['Necessária: esperar demais é aceitar injustiças.',0,-1.2]]),
+D('d_projeto','Qual destas frases você assinaria?',[
+ ['Um povo unido em torno de um projeto nacional vai mais longe.',-1,1],
+ ['Pessoas livres, cada uma com o seu projeto, vão mais longe.',1,-1]]),
+D('d_reforma','Qual destas frases você assinaria?',[
+ ['A sociedade precisa ser reformada pela razão para ser justa com todos.',-1,-1],
+ ['A sociedade precisa de ordem, mérito e responsabilidade pessoal.',1,1]]),
+];
+const TYPE_NAME={P:'Duas etapas',F:'Cenário',C:'Criação dos filhos',R:'Relevância moral',B:'Entre duas frases',L:'Concordância',D:'Desempate'};
+
+/* ---------- Grade bayesiana 2D ---------- */
+const N=34, RG=3, G=N*N, GX=new Float64Array(G), GY=new Float64Array(G), PRIOR=new Float64Array(G);
+(()=>{let s=0;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const g=j*N+i,x=-RG+2*RG*i/(N-1),y=-RG+2*RG*j/(N-1);GX[g]=x;GY[g]=y;PRIOR[g]=Math.exp(-(x*x+y*y)/2);s+=PRIOR[g];}for(let g=0;g<G;g++)PRIOR[g]/=s;})();
+
+function softLik(points,w,beta){ // modelo de ponto ideal: P(k|θ) ∝ exp(βw(θ·p − |p|²/2))
+  const K=points.length, out=points.map(()=>new Float64Array(G)), u=new Float64Array(K);
+  for(let g=0;g<G;g++){let m=-1e9;for(let k=0;k<K;k++){const p=points[k];u[k]=beta*w*(GX[g]*p[0]+GY[g]*p[1]-(p[0]*p[0]+p[1]*p[1])/2);if(u[k]>m)m=u[k];}
+    let s=0;for(let k=0;k<K;k++){u[k]=Math.exp(u[k]-m);s+=u[k];}for(let k=0;k<K;k++)out[k][g]=u[k]/s;}
+  return out;
+}
+function buildLik(beta){BANK.forEach(it=>{it.LA=softLik(it.opts.map(o=>o.p),it.w,beta);it.opts.forEach(o=>{if(o.next)o.LB=softLik(o.next.map(n=>n.p),it.w,beta);});});}
+function quadIdx(cx,cy){const q=new Uint8Array(G);for(let g=0;g<G;g++)q[g]=GX[g]<cx?(GY[g]<cy?0:1):(GY[g]<cy?2:3);return q;}
+function posterior(ans){const p=Float64Array.from(PRIOR);for(const a of ans){const it=BANK[a.i];const l1=it.LA[a.a];const o=it.opts[a.a];const l2=(o.next&&a.b!=null&&a.b<o.next.length)?o.LB[a.b]:null;let s=0;for(let g=0;g<G;g++){p[g]*=l1[g]*(l2?l2[g]:1);s+=p[g];}for(let g=0;g<G;g++)p[g]/=s;}return p;}
+function ent(q,t){let h=0;for(const v of q){const x=v/t;if(x>1e-12)h-=x*Math.log(x);}return h;}
+function stats(p,qi){let mx=0,my=0,xx=0,yy=0;const q=[0,0,0,0];for(let g=0;g<G;g++){const v=p[g];mx+=v*GX[g];my+=v*GY[g];xx+=v*GX[g]*GX[g];yy+=v*GY[g]*GY[g];q[qi[g]]+=v;}
+  const vx=Math.max(xx-mx*mx,1e-9),vy=Math.max(yy-my*my,1e-9);return{mx,my,sx:Math.sqrt(vx),sy:Math.sqrt(vy),V:vx+vy,q,H:ent(q,1)};}
+function itemScore(it,post,cur,qi,lambda){
+  const outs=[];it.opts.forEach((o,a)=>{if(o.next)o.next.forEach((n,b)=>outs.push([it.LA[a],o.LB[b]]));else outs.push([it.LA[a],null]);});
+  let EH=0,EV=0,PT=0;
+  for(const [l1,l2] of outs){let P=0,sx=0,sy=0,sxx=0,syy=0;const q=[0,0,0,0];
+    for(let g=0;g<G;g++){const v=post[g]*l1[g]*(l2?l2[g]:1);if(v===0)continue;P+=v;sx+=v*GX[g];sy+=v*GY[g];sxx+=v*GX[g]*GX[g];syy+=v*GY[g]*GY[g];q[qi[g]]+=v;}
+    if(P<1e-14)continue;const mx=sx/P,my=sy/P;EV+=P*((sxx/P-mx*mx)+(syy/P-my*my));EH+=P*ent(q,P);PT+=P;}
+  EH/=PT;EV/=PT;
+  const gH=Math.max(0,cur.H-EH)/Math.max(cur.H,0.05), gV=Math.max(0,cur.V-EV)/cur.V;
+  return lambda*gH+(1-lambda)*gV;
+}
+
+/* ---------- Configuração local (comissão) ---------- */
+const LSKEY='senatus-pomps-cfg', LSPROG='senatus-pomps-progress';
+let CFG=Object.assign({},CONFIG);
+try{const s=localStorage.getItem(LSKEY);if(s)Object.assign(CFG,JSON.parse(s));}catch(e){}
+function saveCfg(){try{localStorage.setItem(LSKEY,JSON.stringify(CFG));}catch(e){}}
+let LIKBETA=null; function ensureLik(){if(LIKBETA!==CFG.beta){buildLik(CFG.beta);LIKBETA=CFG.beta;}}
+ensureLik();
+
+/* ---------- Códigos ---------- */
+function ck(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%1296;return h.toString(36).padStart(2,'0');}
+function encode(ans){let s='';for(const a of ans)s+=a.i.toString(36).padStart(2,'0')+a.a.toString(36)+(a.b==null?'z':a.b.toString(36));return 'SNT1-'+s+'-'+ck(s);}
+function decode(code){const m=/SNT1-([0-9a-z]+)-([0-9a-z]{2})/i.exec(code);if(!m)return null;const s=m[1].toLowerCase();if(ck(s)!==m[2].toLowerCase()||s.length%4)return null;
+  const ans=[];for(let k=0;k<s.length;k+=4){const i=parseInt(s.slice(k,k+2),36),a=parseInt(s[k+2],36),bc=s[k+3];const it=BANK[i];if(!it||!it.opts[a])return null;const b=bc==='z'?null:parseInt(bc,36);ans.push({i,a,b});}return ans;}
+
+/* ---------- Utilidades ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tok=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function rgba(hex,a){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const sig=z=>1/(1+Math.exp(-z));
+function profile(st){const pInd=sig(1.6*(st.mx-CFG.cutX)),pTrad=sig(1.6*(st.my-CFG.cutY));
+  return{pInd,pTrad,aff:{F:(1-pInd)*(1-pTrad),A:(1-pInd)*pTrad,M:pInd*(1-pTrad),L:pInd*pTrad}};}
+async function copyText(text,msgEl,ok){try{await navigator.clipboard.writeText(text);msgEl.textContent=ok;}catch(e){msgEl.textContent='Não foi possível copiar automaticamente. Selecione o texto e copie.';}}
+
+function houseCards(el){el.innerHTML=HK.map(k=>{const h=HOUSES[k];return `<div class="house"><div class="crest" style="background:var(${h.v})">${h.name[0]}</div><div><h3>${h.name}</h3><p>${h.desc} · ${h.animal}</p></div></div>`;}).join('');}
+houseCards($('#house-cards'));houseCards($('#house-cards-2'));
+
+/* ---------- Mapa ---------- */
+function drawMap(cv,{post=null,me=null,pts=null}){
+  const dpr=window.devicePixelRatio||1,W=cv.clientWidth||400,H=W;cv.width=W*dpr;cv.height=H*dpr;
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  const pad=26,S=W-2*pad,X=x=>pad+(x+RG)/(2*RG)*S,Y=y=>pad+(RG-y)/(2*RG)*S;
+  const cx=CFG.cutX,cy=CFG.cutY,ink=tok('--ink'),muted=tok('--muted'),line=tok('--line'),brand=tok('--brand');
+  const quads=[['F',-RG,cx,-RG,cy],['A',-RG,cx,cy,RG],['M',cx,RG,-RG,cy],['L',cx,RG,cy,RG]];
+  for(const [k,x0,x1,y0,y1] of quads){c.fillStyle=rgba(tok(HOUSES[k].v),0.10);c.fillRect(X(x0),Y(y1),X(x1)-X(x0),Y(y0)-Y(y1));}
+  if(post){let m=0;for(let g=0;g<G;g++)if(post[g]>m)m=post[g];const cw=S/(N-1);
+    for(let g=0;g<G;g++){const a=post[g]/m;if(a<0.02)continue;c.fillStyle=rgba(brand,Math.min(0.85,a*0.8));c.fillRect(X(GX[g])-cw/2,Y(GY[g])-cw/2,cw+0.5,cw+0.5);}}
+  c.strokeStyle=line;c.lineWidth=1;c.strokeRect(pad,pad,S,S);
+  c.setLineDash([6,5]);c.strokeStyle=ink;c.lineWidth=1.5;c.beginPath();c.moveTo(X(cx),pad);c.lineTo(X(cx),pad+S);c.moveTo(pad,Y(cy));c.lineTo(pad+S,Y(cy));c.stroke();c.setLineDash([]);
+  c.font='700 13px Cinzel, Georgia, serif';c.textBaseline='top';
+  const lab=(k,x,y,al)=>{c.fillStyle=tok(HOUSES[k].v);c.textAlign=al;c.fillText(HOUSES[k].name.toUpperCase(),x,y);};
+  lab('A',pad+8,pad+8,'left');lab('L',pad+S-8,pad+8,'right');c.textBaseline='bottom';lab('F',pad+8,pad+S-8,'left');lab('M',pad+S-8,pad+S-8,'right');
+  c.font='600 11px "Source Sans 3", system-ui, sans-serif';c.fillStyle=muted;c.textBaseline='middle';
+  c.textAlign='left';c.fillText('← Coletivo',pad,pad+S+13);c.textAlign='right';c.fillText('Individual →',pad+S,pad+S+13);
+  c.save();c.translate(pad-13,pad+S/2);c.rotate(-Math.PI/2);c.textAlign='center';c.fillText('Racional ←   → Tradicional',0,0);c.restore();
+  if(pts)for(const p of pts){c.beginPath();c.arc(X(p.mx),Y(p.my),4.5,0,7);c.fillStyle=tok(HOUSES[houseOf(p.mx,p.my,cx,cy)].v);c.fill();c.strokeStyle=tok('--surface');c.lineWidth=1;c.stroke();}
+  if(me){c.beginPath();c.arc(X(me.mx),Y(me.my),7,0,7);c.fillStyle=ink;c.fill();c.strokeStyle=tok('--surface');c.lineWidth=2.5;c.stroke();}
+  return{X,Y,pad,S};
+}
+
+/* ---------- Teste ---------- */
+let Q={answers:[],cur:null,pendA:null,view:null};
+function saveProg(){try{localStorage.setItem(LSPROG,JSON.stringify({answers:Q.answers,cur:Q.cur}));}catch(e){}}
+function loadProg(){try{const s=JSON.parse(localStorage.getItem(LSPROG)||'null');if(s&&Array.isArray(s.answers)&&s.answers.length&&s.answers.every(a=>BANK[a.i]))return s;}catch(e){}return null;}
+function clearProg(){try{localStorage.removeItem(LSPROG);}catch(e){}}
+
+function pickNext(){
+  ensureLik();const used=new Set(Q.answers.map(a=>a.i));
+  if(!Q.answers.length){const ps=BANK.map((it,i)=>i).filter(i=>BANK[i].t==='P');return ps[Math.floor(Math.random()*ps.length)];}
+  const post=posterior(Q.answers),qi=quadIdx(CFG.cutX,CFG.cutY),cur=stats(post,qi);
+  const last=BANK[Q.answers[Q.answers.length-1].i].t;
+  const sc=[];BANK.forEach((it,i)=>{if(used.has(i))return;if((it.t==='D')!==!!Q.tie)return;let s=itemScore(it,post,cur,qi,Q.tie?1:CFG.lambda);if(it.t===last&&!Q.tie)s*=0.85;sc.push({i,s});});
+  if(!sc.length)return null;
+  sc.sort((a,b)=>b.s-a.s);const top=sc.slice(0,3),tot=top.reduce((t,x)=>t+x.s,0);
+  if(tot<=0)return top[0].i;let r=Math.random()*tot;for(const x of top){r-=x.s;if(r<=0)return x.i;}return top[0].i;
+}
+const tieCount=()=>Q.answers.filter(a=>BANK[a.i].t==='D').length;
+const tieLeft=()=>BANK.some((it,i)=>it.t==='D'&&!Q.answers.some(a=>a.i===i));
+function centerConf(ans){const st=stats(posterior(ans),quadIdx(CFG.cutX,CFG.cutY));return Math.max(...st.q);}
+function shouldStop(){
+  if(Q.tie){if(tieCount()>=CFG.tieMax||!tieLeft())return true;return centerConf(Q.answers)>=CFG.conf;}
+  const n=Q.answers.length;if(n>=CFG.maxQ||n>=BANK.length)return true;if(n<CFG.minQ)return false;
+  const st=stats(posterior(Q.answers),quadIdx(CFG.cutX,CFG.cutY));
+  return Math.max(...st.q)>=CFG.conf&&st.sx<CFG.sdMax&&st.sy<CFG.sdMax;
+}
+function startQuiz(resume){
+  if(resume){const s=loadProg();const tie=s.answers.some(x=>BANK[x.i]&&BANK[x.i].t==='D');Q={answers:s.answers,cur:s.cur!=null?s.cur:null,pendA:null,tie,tieOffered:tie};}
+  else{Q={answers:[],cur:null,pendA:null,tie:false,tieOffered:false};clearProg();}
+  if(Q.cur==null)Q.cur=pickNext();
+  show('quiz');renderItem();
+}
+function commit(a,b){Q.answers.push({i:Q.cur,a,b:b==null?null:b});Q.pendA=null;
+  if(shouldStop()){Q.cur=null;saveProg();
+    if(!Q.tie&&!Q.tieOffered&&CFG.tieBreak&&tieLeft()&&centerConf(Q.answers)<CFG.tieConf){Q.tieOffered=true;renderTieOffer();return;}
+    showResult(Q.answers,true);return;}
+  Q.cur=pickNext();if(Q.cur==null){showResult(Q.answers,true);return;}saveProg();renderItem();window.scrollTo({top:0,behavior:'smooth'});}
+function goBack(){
+  if(Q.pendA!=null){Q.pendA=null;renderItem();return;}
+  if(!Q.answers.length){show('intro');return;}
+  const last=Q.answers.pop();Q.cur=last.i;saveProg();renderItem();
+}
+function renderItem(){
+  const it=BANK[Q.cur],n=Q.answers.length+1;
+  $('#q-count').textContent='Pergunta '+n;
+  $('#q-hint').textContent=Q.tie?`desempate ${tieCount()+1} de até ${CFG.tieMax}`:n<=CFG.minQ?`entre ${CFG.minQ} e ${CFG.maxQ} perguntas`:'pode terminar a qualquer momento';
+  $('#q-bar').style.width=Math.min(100,100*(n-1)/CFG.maxQ)+'%';
+  $('#q-type').textContent=TYPE_NAME[it.t];
+  if(!Q.view||Q.view.i!==Q.cur){ // ordem de exibição sorteada uma vez por pergunta
+    const ord=it.opts.map((_,k)=>k);
+    let disp=ord;
+    if(it.t==='F'||it.t==='D')disp=shuffle(ord.slice());
+    if(it.t==='C')disp=shuffle([0,1]).concat([2]);
+    const nxt={};it.opts.forEach((o,k)=>{if(o.next)nxt[k]=shuffle(o.next.map((_,j)=>j));});
+    Q.view={i:Q.cur,disp,nxt,flip:it.t==='B'&&Math.random()<0.5};
+  }
+  const V=Q.view,box=$('#q-box');let h='';
+  if(it.t==='R')h+=`<div class="stem-pre">Quando você decide se algo é certo ou errado, quanto pesa…</div>`;
+  if(it.t!=='B')h+=`<p class="stem">${esc(it.q)}</p>`;
+  if(it.t==='L'||it.t==='R'){
+    h+=`<div class="opts likert" role="group" aria-label="Resposta">`+it.opts.map((o,k)=>`<button type="button" class="opt" data-a="${k}">${esc(o.l)}</button>`).join('')+`</div>`;
+  }else if(it.t==='B'){
+    const L1=V.flip?it.right:it.left,R1=V.flip?it.left:it.right;
+    h+=`<p class="stem">${esc(it.q)}</p><div class="bip"><div class="side">${esc(L1)}</div><div class="dots" role="group" aria-label="Posição entre as duas frases">`+
+      [0,1,2,3,4,5].map(d=>{const k=V.flip?5-d:d;return `<button type="button" class="dot s${d+1}" data-a="${k}" aria-label="${['Totalmente a primeira','Bastante a primeira','Um pouco a primeira','Um pouco a segunda','Bastante a segunda','Totalmente a segunda'][d]}"></button>`;}).join('')+
+      `</div><div class="side r">${esc(R1)}</div></div>`;
+  }else if(it.t==='P'){
+    h+=`<div class="opts stance" role="group" aria-label="Sua posição">`+it.opts.map((o,k)=>`<button type="button" class="opt" data-a="${k}" aria-pressed="${Q.pendA===k}">${esc(o.l)}</button>`).join('')+`</div>`;
+    if(Q.pendA!=null){const o=it.opts[Q.pendA];
+      h+=`<div class="followup"><p class="stem">Qual motivo mais pesa para você?</p><div class="opts" role="group" aria-label="Motivo">`+
+        V.nxt[Q.pendA].map(j=>`<button type="button" class="opt" data-b="${j}">${esc(o.next[j].l)}</button>`).join('')+
+        `<button type="button" class="opt" data-b="none"><span class="muted">Nenhum desses / outro motivo</span></button></div></div>`;}
+  }else{
+    h+=`<div class="opts" role="group" aria-label="Resposta">`+V.disp.map(k=>`<button type="button" class="opt" data-a="${k}">${esc(it.opts[k].l)}</button>`).join('')+`</div>`;
+  }
+  box.innerHTML=h;
+  if(Q.pendA!=null){const f=box.querySelector('.followup .opt');if(f)f.focus({preventScroll:true});}
+}
+$('#q-box').addEventListener('click',e=>{
+  const btn=e.target.closest('button');if(!btn)return;const it=BANK[Q.cur];
+  if(btn.dataset.b!==undefined){commit(Q.pendA,btn.dataset.b==='none'?null:+btn.dataset.b);return;}
+  const a=+btn.dataset.a;
+  if(it.t==='P'&&it.opts[a].next){Q.pendA=a;renderItem();const f=$('#q-box .followup');if(f)f.scrollIntoView({behavior:'smooth',block:'nearest'});return;}
+  btn.setAttribute('aria-pressed','true');setTimeout(()=>commit(a,null),140);
+});
+
+/* ---------- Resultado ---------- */
+let lastResult=null;
+function showResult(ans){
+  ensureLik();const post=posterior(ans),st=stats(post,quadIdx(CFG.cutX,CFG.cutY)),pr=profile(st),k=houseOf(st.mx,st.my,CFG.cutX,CFG.cutY),h=HOUSES[k];
+  lastResult={post,st,ans:ans.slice()};
+  $('#r-crest').textContent=h.name[0];$('#r-crest').style.background=`var(${h.v})`;
+  $('#r-title').textContent=CFG.showHouse?h.name:'Seu perfil';
+  $('#r-sub').textContent=CFG.showHouse?`${h.desc} · ${h.animal}`:'';
+  const pc=v=>Math.round(v*100);
+  $('#r-axes').innerHTML=[['Coletivista','Individualista',pr.pInd],['Racionalista','Tradicionalista',pr.pTrad]].map(([a,b,p])=>
+    `<div class="axis"><div class="lbl"><span>${a} ${pc(1-p)}%</span><span>${pc(p)}% ${b}</span></div><div class="track"><div class="fill" style="width:${pc(1-p)}%"></div></div></div>`).join('');
+  const order=HK.slice().sort((a,b)=>pr.aff[b]-pr.aff[a]);
+  $('#r-aff').innerHTML=order.map(x=>`<div class="aff"><b>${HOUSES[x].name}</b><div class="t"><i style="width:${pc(pr.aff[x])}%;background:var(${HOUSES[x].v})"></i></div><span>${pc(pr.aff[x])}%</span></div>`).join('');
+  const qmax=st.q[HK.indexOf(k)];
+  $('#r-cert').innerHTML=`Certeza da classificação: <b>${pc(qmax)}%</b> após ${ans.length} perguntas.`;
+  const border=qmax<CFG.tieConf, two=order.slice(0,2).map(x=>HOUSES[x].name), didTie=ans.some(a=>BANK[a.i].t==='D'), canTie=!didTie&&CFG.tieBreak&&BANK.some((it,i)=>it.t==='D'&&!ans.some(a=>a.i===i));
+  $('#r-border').hidden=!border;
+  if(border){$('#r-border-text').innerHTML=`Suas respostas ficaram muito perto do centro do mapa, entre <b>${esc(two[0])}</b> e <b>${esc(two[1])}</b>. Isso não é um problema: quem fica na fronteira costuma argumentar bem dos dois lados. Mas a casa indicada acima é só uma tendência fraca.`;
+    $('#r-border-steps').innerHTML=(canTie?'<li><b>Responda as perguntas de desempate</b> (até 8, escolhas diretas entre duas posições). É o jeito mais rápido de definir seu perfil.</li>':'')+
+      `<li><b>Leia as descrições de ${esc(two[0])} e ${esc(two[1])}</b> na página das casas e veja com qual você se identifica mais.</li><li><b>Conte isso na entrevista.</b> Para perfis de fronteira, a conversa com a comissão pesa mais que o teste.</li><li>Se quiser, refaça o teste daqui a alguns dias, respondendo com calma.</li>`;
+    $('#btn-tie').hidden=!canTie;}
+  $('#r-code').textContent=encode(ans);$('#copy-msg').textContent='';
+  show('result');requestAnimationFrame(()=>drawMap($('#r-map'),{post,me:st}));
+}
+function renderTieOffer(){
+  $('#q-type').textContent='';$('#q-hint').textContent='';$('#q-bar').style.width='100%';
+  $('#q-box').innerHTML=`<div class="tie-card"><div class="eyebrow">Quase lá</div><p class="stem">Você ficou bem no centro do mapa.</p><p>Suas respostas equilibram os dois lados, então ainda não dá para indicar uma casa com segurança. Quer responder até ${CFG.tieMax} perguntas de desempate? São escolhas diretas entre duas posições, sem meio-termo.</p><div class="row" style="margin-top:16px"><button class="btn" type="button" id="tie-yes">Responder o desempate</button><button class="btn ghost" type="button" id="tie-no">Ver meu resultado assim</button></div></div>`;
+  $('#tie-yes').onclick=startTie;$('#tie-no').onclick=()=>showResult(Q.answers,true);}
+function startTie(){Q.tie=true;Q.tieOffered=true;Q.cur=pickNext();if(Q.cur==null){showResult(Q.answers,true);return;}show('quiz');renderItem();window.scrollTo({top:0});}
+$('#btn-tie').addEventListener('click',()=>{if(lastResult&&lastResult.ans)Q.answers=lastResult.ans.slice();startTie();});
+$('#btn-copy').addEventListener('click',()=>copyText($('#r-code').textContent,$('#copy-msg'),'Código copiado.'));
+$('#btn-restart').addEventListener('click',()=>{clearProg();startQuiz(false);});
+
+/* ---------- Comissão ---------- */
+let CANDS=[];
+const CTL=['cutX','cutY','lambda','conf','minQ','maxQ','beta'];
+const fmt={cutX:v=>(+v).toFixed(2),cutY:v=>(+v).toFixed(2),lambda:v=>(+v).toFixed(2),conf:v=>Math.round(v*100)+'%',minQ:v=>v,maxQ:v=>v,beta:v=>(+v).toFixed(1)};
+let targets={F:25,A:25,M:25,L:25};
+function syncCtl(){CTL.forEach(k=>{$('#cfg-'+k).value=CFG[k];$('#o-'+k).textContent=fmt[k](CFG[k]);});
+  $('#cfg-out').value='const CONFIG = '+JSON.stringify({cutX:+(+CFG.cutX).toFixed(2),cutY:+(+CFG.cutY).toFixed(2),lambda:CFG.lambda,conf:CFG.conf,sdMax:CFG.sdMax,minQ:CFG.minQ,maxQ:CFG.maxQ,beta:CFG.beta,showHouse:CFG.showHouse},null,2)+';';}
+CTL.forEach(k=>$('#cfg-'+k).addEventListener('input',e=>{CFG[k]=+e.target.value;
+  if(k==='minQ'&&CFG.minQ>CFG.maxQ)CFG.maxQ=CFG.minQ;if(k==='maxQ'&&CFG.maxQ<CFG.minQ)CFG.minQ=CFG.maxQ;
+  saveCfg();syncCtl();if(k==='beta')rescore();else if(k==='cutX'||k==='cutY')renderAdmin();}));
+$('#btn-reset-cfg').addEventListener('click',()=>{CFG=Object.assign({},CONFIG);saveCfg();syncCtl();rescore();});
+$('#btn-copy-cfg').addEventListener('click',()=>copyText($('#cfg-out').value,$('#cfg-msg'),'Configuração copiada.'));
+
+function parseCodes(text){const out=[];let bad=0,n=0;
+  text.split(/\r?\n/).forEach(line=>{if(!line.trim())return;const m=/SNT1-[0-9a-z]+-[0-9a-z]{2}/i.exec(line);if(!m){bad++;return;}
+    const ans=decode(m[0]);if(!ans){bad++;return;}n++;let name=line.slice(0,m.index).replace(/[;,\t|:\s]+$/,'').trim();out.push({name:name||('Candidato '+n),ans,code:m[0]});});
+  return{out,bad};}
+function rescore(){ensureLik();CANDS.forEach(c=>{c.post=posterior(c.ans);const s=stats(c.post,quadIdx(0,0));c.mx=s.mx;c.my=s.my;c.sx=s.sx;c.sy=s.sy;});renderAdmin();}
+$('#btn-score').addEventListener('click',()=>{const {out,bad}=parseCodes($('#adm-codes').value);CANDS=out;rescore();if(COMP.auto&&CANDS.length)doFit();
+  $('#adm-msg').textContent=`${out.length} códigos lidos`+(bad?`, ${bad} linhas ignoradas (código inválido ou incompleto).`:'.');});
+$('#btn-sim').addEventListener('click',()=>{ // população sintética com excesso de Farrapos, como no último PSEL
+  const mix=[['F',.5,-1,-0.9],['A',.15,-0.7,0.8],['M',.2,0.9,-0.7],['L',.15,0.9,0.9]],lines=[];
+  const gauss=()=>Math.sqrt(-2*Math.log(Math.random()||1e-9))*Math.cos(2*Math.PI*Math.random());
+  const draw=(pts,w,x,y)=>{const u=pts.map(p=>Math.exp(CFG.beta*w*(x*p[0]+y*p[1]-(p[0]*p[0]+p[1]*p[1])/2)));const s=u.reduce((a,b)=>a+b,0);let r=Math.random()*s;for(let k=0;k<u.length;k++){r-=u[k];if(r<=0)return k;}return u.length-1;};
+  for(let n=1;n<=80;n++){let r=Math.random(),c=mix[0];for(const m of mix){r-=m[1];if(r<=0){c=m;break;}}
+    const x=c[2]+gauss()*0.6,y=c[3]+gauss()*0.6;const items=shuffle(BANK.map((_,i)=>i)).slice(0,22);
+    const ans=items.map(i=>{const it=BANK[i];const a=draw(it.opts.map(o=>o.p),it.w,x,y);const o=it.opts[a];const b=o.next?draw(o.next.map(z=>z.p),it.w,x,y):null;return{i,a,b};});
+    lines.push(`Exemplo ${String(n).padStart(2,'0')}; ${encode(ans)}`);}
+  $('#adm-codes').value=lines.join('\n');$('#btn-score').click();$('#adm-msg').textContent+=' Dados sintéticos, só para demonstração.';
+});
+function classify(){const qi=quadIdx(CFG.cutX,CFG.cutY);CANDS.forEach(c=>{c.h=houseOf(c.mx,c.my,CFG.cutX,CFG.cutY);let m=0;const k=HK.indexOf(c.h);for(let g=0;g<G;g++)if(qi[g]===k)m+=c.post[g];c.cert=m;});}
+function renderAdmin(){
+  classify();const tot=CANDS.length||1,cnt={F:0,A:0,M:0,L:0};CANDS.forEach(c=>cnt[c.h]++);
+  const tsum=HK.reduce((s,k)=>s+(+targets[k]||0),0)||1;
+  $('#adm-dist').innerHTML=HK.map(k=>{const p=cnt[k]/tot*100,t=(+targets[k]||0)/tsum*100;return `<div class="dist"><b style="color:var(${HOUSES[k].v})">${HOUSES[k].name}</b><div class="t"><i style="width:${p}%;background:var(${HOUSES[k].v})"></i><s style="left:calc(${t}% - 1px)"></s></div><span>${cnt[k]} · ${Math.round(CANDS.length?p:0)}%</span><label class="small">meta <input type="number" min="0" max="100" id="tg-${k}" value="${targets[k]}" aria-label="Meta em % para ${HOUSES[k].name}"></label></div>`;}).join('');
+  HK.forEach(k=>$('#tg-'+k).addEventListener('change',e=>{targets[k]=+e.target.value||0;renderAdmin();}));
+  const sorted=CANDS.slice().sort((a,b)=>HK.indexOf(a.h)-HK.indexOf(b.h)||a.mx-b.mx);
+  $('#adm-table').innerHTML='<thead><tr><th>Nome</th><th>Casa</th><th>Col ↔ Ind</th><th>Rac ↔ Trad</th><th>Certeza</th><th>Perguntas</th></tr></thead><tbody>'+
+    (sorted.length?sorted.map(c=>`<tr><td>${esc(c.name)}</td><td><span class="chip" style="background:var(${HOUSES[c.h].v})">${HOUSES[c.h].name}</span></td><td>${c.mx.toFixed(2)}</td><td>${c.my.toFixed(2)}</td><td>${Math.round(c.cert*100)}%</td><td>${c.ans.length}</td></tr>`).join('')
+    :'<tr><td colspan="6" class="muted">Nenhum candidato ainda. Cole os códigos acima ou carregue o exemplo.</td></tr>')+'</tbody>';
+  admGeom=drawMap($('#adm-map'),{pts:CANDS});
+  renderComp();
+}
+/* Ajuste das fronteiras: busca em grade as linhas de corte cuja classificação dos candidatos fica mais perto das metas */
+function fitCuts(cands,T){let best=null;
+  for(let i=0;i<=60;i++)for(let j=0;j<=60;j++){const cx=-1.5+i*0.05,cy=-1.5+j*0.05,c=[0,0,0,0];for(const p of cands)c[HK.indexOf(houseOf(p.mx,p.my,cx,cy))]++;
+    let e=0;for(let k=0;k<4;k++)e+=(c[k]/cands.length-T[k])**2;e+=1e-4*(Math.abs(cx)+Math.abs(cy));if(!best||e<best.e)best={e,cx:+cx.toFixed(2),cy:+cy.toFixed(2)};}
+  return best;}
+function doFit(){if(!CANDS.length){$('#fit-msg').textContent='Carregue candidatos antes de ajustar.';return;}
+  const tsum=HK.reduce((s,k)=>s+(+targets[k]||0),0)||1,T=HK.map(k=>(+targets[k]||0)/tsum);const b=fitCuts(CANDS,T);
+  CFG.cutX=b.cx;CFG.cutY=b.cy;saveCfg();syncCtl();renderAdmin();
+  $('#fit-msg').textContent=(Math.abs(b.cx)>0.8||Math.abs(b.cy)>0.8)?'Fronteira muito deslocada: pessoas com perfil claro podem estar indo para outra casa. Considere rever as metas ou as vagas.':'Fronteiras ajustadas.';}
+$('#btn-fit').addEventListener('click',doFit);
+
+/* Composição atual → metas para os novos membros */
+const LSCOMP='senatus-pomps-comp';
+let COMP={now:{F:30,A:6,M:10,L:4},meta:{F:25,A:25,M:25,L:25},vagas:20,auto:true};
+try{const s=localStorage.getItem(LSCOMP);if(s)COMP=Object.assign(COMP,JSON.parse(s));}catch(e){}
+function saveComp(){try{localStorage.setItem(LSCOMP,JSON.stringify(COMP));}catch(e){}}
+function needFromComp(c){ // quantos novos cada casa precisa para chegar o mais perto possível da meta final
+  const nowT=HK.reduce((s,k)=>s+(+c.now[k]||0),0),V=Math.max(1,+c.vagas||1),mT=HK.reduce((s,k)=>s+(+c.meta[k]||0),0)||1,fin=nowT+V;
+  const raw=HK.map(k=>Math.max(0,(+c.meta[k]||0)/mT*fin-(+c.now[k]||0)));const rs=raw.reduce((a,b)=>a+b,0);
+  const need=rs>0?raw.map(r=>r/rs*V):HK.map(()=>V/4);return{need,nowT,V,fin,mT};}
+function renderComp(){
+  const {need,nowT,V,fin,mT}=needFromComp(COMP);
+  $('#comp-vagas').value=COMP.vagas;$('#comp-auto').checked=!!COMP.auto;
+  const cnt={F:0,A:0,M:0,L:0};CANDS.forEach(c=>cnt[c.h]++);const N=CANDS.length;
+  $('#comp-table').innerHTML='<thead><tr><th>Casa</th><th>Membros hoje</th><th>Hoje (%)</th><th>Meta final (%)</th><th>Novos necessários</th><th>Final previsto</th></tr></thead><tbody>'+
+    HK.map((k,i)=>{const now=+COMP.now[k]||0,proj=now+(N?cnt[k]/N*V:need[i]);
+      return `<tr><td><b style="color:var(${HOUSES[k].v})">${HOUSES[k].name}</b></td><td><input type="number" min="0" max="999" id="now-${k}" value="${now}" aria-label="Membros de ${HOUSES[k].name} hoje"></td><td>${nowT?Math.round(now/nowT*100):0}%</td><td><input type="number" min="0" max="100" id="meta-${k}" value="${COMP.meta[k]}" aria-label="Meta final de ${HOUSES[k].name} em %"></td><td>${need[i].toFixed(1)}</td><td>${Math.round(proj)} · ${Math.round(proj/fin*100)}%</td></tr>`;}).join('')+'</tbody>';
+  HK.forEach(k=>{$('#now-'+k).addEventListener('change',e=>{COMP.now[k]=Math.max(0,+e.target.value||0);compChanged();});
+    $('#meta-'+k).addEventListener('change',e=>{COMP.meta[k]=Math.max(0,+e.target.value||0);compChanged();});});
+  const share=need.map(n=>Math.round(n/V*100));
+  $('#comp-msg').innerHTML=`Para chegar à meta com ${V} vagas, os novos membros deveriam ser <b>${HK.map((k,i)=>`${share[i]}% ${HOUSES[k].name}`).join(', ')}</b>. `+
+    (need.some((n,i)=>n===0&&(+COMP.meta[HK[i]]||0)/mT*fin<(+COMP.now[HK[i]]||0))?'Alguma casa já passou da meta; ela não recebe novos e a meta só será atingida em PSELs futuros.':'')+
+    (N?' "Final previsto" usa a classificação atual dos candidatos.':' "Final previsto" supõe que os novos entram exatamente nas proporções necessárias.');
+}
+function compChanged(){saveComp();const {need,V}=needFromComp(COMP);HK.forEach((k,i)=>targets[k]=Math.round(need[i]/V*100));
+  if(COMP.auto&&CANDS.length)doFit();else renderAdmin();}
+$('#comp-vagas').addEventListener('change',e=>{COMP.vagas=Math.max(1,+e.target.value||1);compChanged();});
+$('#comp-auto').addEventListener('change',e=>{COMP.auto=e.target.checked;compChanged();});
+(()=>{const {need,V}=needFromComp(COMP);HK.forEach((k,i)=>targets[k]=Math.round(need[i]/V*100));})();
+$('#btn-csv').addEventListener('click',()=>{const rows=[['nome','casa','coletivo_individual','racional_tradicional','certeza','perguntas','codigo']].concat(CANDS.map(c=>[c.name,HOUSES[c.h].name,c.mx.toFixed(3),c.my.toFixed(3),c.cert.toFixed(3),c.ans.length,c.code]));
+  copyText(rows.map(r=>r.map(v=>/[",;\n]/.test(String(v))?`"${String(v).replace(/"/g,'""')}"`:v).join(',')).join('\n'),$('#csv-msg'),'Tabela copiada.');});
+let admGeom=null,drag=null;const am=$('#adm-map');
+function amPos(e){const r=am.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+function hit(p){if(!admGeom)return null;const {X,Y}=admGeom;if(Math.abs(p.x-X(CFG.cutX))<12)return'x';if(Math.abs(p.y-Y(CFG.cutY))<12)return'y';return null;}
+am.addEventListener('pointerdown',e=>{const h=hit(amPos(e));if(h){drag=h;am.setPointerCapture(e.pointerId);}});
+am.addEventListener('pointermove',e=>{const p=amPos(e);if(!drag){const h=hit(p);am.style.cursor=h==='x'?'ew-resize':h==='y'?'ns-resize':'default';return;}
+  const {pad,S}=admGeom;const clamp=v=>Math.max(-1.5,Math.min(1.5,Math.round(v*20)/20));
+  if(drag==='x')CFG.cutX=clamp((p.x-pad)/S*2*RG-RG);else CFG.cutY=clamp(RG-(p.y-pad)/S*2*RG);syncCtl();renderAdmin();});
+am.addEventListener('pointerup',()=>{if(drag){drag=null;saveCfg();}});
+
+function renderBank(){const f=p=>`(${p[0].toFixed(1)}, ${p[1].toFixed(1)})`;
+  $('#bank-table').innerHTML='<thead><tr><th>#</th><th>Pergunta</th><th>Opções e posições</th><th>w</th></tr></thead><tbody>'+BANK.map((it,i)=>{
+    const ops=it.opts.map(o=>`${esc(o.l)} <span class="mono">${f(o.p)}</span>`+(o.next?'<br>'+o.next.map(n=>`&nbsp;&nbsp;↳ ${esc(n.l)} <span class="mono">${f(n.p)}</span>`).join('<br>'):'')).join('<br>');
+    const q=it.t==='B'?`${esc(it.left)} ↔ ${esc(it.right)}`:esc(it.q);
+    return `<tr><td class="mono">${i}</td><td><span class="tag">${TYPE_NAME[it.t]}</span><br>${q}</td><td class="small">${ops}</td><td class="mono">${it.w}</td></tr>`;}).join('')+'</tbody>';}
+
+/* ---------- Navegação ---------- */
+const VIEWS=['intro','quiz','result','metodo','comissao'];
+function show(v){VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);
+  ['intro','metodo','comissao'].forEach(x=>$('#nav-'+x).setAttribute('aria-current',String(x===v||(x==='intro'&&(v==='quiz'||v==='result')))));
+  $('#wrap').classList.toggle('wide',v==='comissao');
+  if(v==='intro')$('#btn-resume').hidden=!loadProg();
+  if(v==='comissao'){syncCtl();if(!$('#bank-table').innerHTML)renderBank();requestAnimationFrame(renderAdmin);}
+  const want=v==='metodo'?'#metodo':v==='comissao'?'#comissao':'';if(location.hash!==want){try{history.replaceState(null,'',want||location.pathname+location.search);}catch(e){}}
+}
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const v=a.dataset.go;
+  if(v==='intro'&&lastResult&&!$('#v-result').hidden)return show('result');show(v);}));
+$('#btn-start').addEventListener('click',()=>startQuiz(false));
+$('#btn-resume').addEventListener('click',()=>startQuiz(true));
+$('#btn-back').addEventListener('click',goBack);
+function route(){const h=location.hash.replace('#','');show(h==='metodo'||h==='comissao'?h:'intro');}
+window.addEventListener('hashchange',route);route();
+function redraw(){if(!$('#v-result').hidden&&lastResult)drawMap($('#r-map'),{post:lastResult.post,me:lastResult.st});if(!$('#v-comissao').hidden)renderAdmin();}
+window.addEventListener('resize',redraw);
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);}catch(e){}
+new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+</script>
+</body>
+</html>

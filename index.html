@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Senatus</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: o site institucional do Senatus (creme, vinho e dourado, Cinzel) em páginas por âncora; o Debatekeeper ocupa a tela como um relógio de sala */
+:root{
+  --red:#9E1B1E; --wine:#5C0F12; --cream:#F4EFE7; --ink:#1B1515; --gold:#B8955A; --line:#E2D9CB;
+  --paper:#FFFFFF; --muted:#5F524B; --soft:#7A6B62;
+  --farrapos:#C23B3B; --almirantes:#3F51B5; --mascates:#C99700; --alferes:#8E44AD;
+  --ok:#2E7D4F; --warn:#C27A0E; --bad:#B3261E;
+  --f-display:'Cinzel',Georgia,serif; --f-body:'Inter','Segoe UI',system-ui,sans-serif; --f-mono:'JetBrains Mono',Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--cream);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+a{color:var(--red)}
+h1,h2,h3{font-family:var(--f-display);color:var(--wine);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,5vw,48px)}
+h2{font-size:clamp(24px,3.4vw,34px)}
+h3{font-size:19px}
+p{margin:0 0 14px;max-width:68ch}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.container{max-width:1140px;margin:0 auto}
+.narrow{max-width:860px;margin:0 auto}
+.eyebrow{font-weight:600;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.eyebrow.r{color:var(--red)}
+.rule{width:60px;height:2px;background:var(--gold);margin:14px 0 24px}
+.center{text-align:center}.center .rule,.center p{margin-left:auto;margin-right:auto}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;border-radius:999px;border:1.5px solid var(--red);padding:10px 20px;background:var(--paper);color:var(--red);text-decoration:none;transition:filter .15s}
+.btn:hover{filter:brightness(.95)}
+.btn.solid{background:var(--red);color:#fff}
+.btn.light{background:var(--cream);color:var(--wine);border-color:var(--cream)}
+.btn.ghost-light{background:transparent;color:var(--cream);border-color:rgba(244,239,231,.55)}
+.btn.sm{font-size:13px;padding:6px 14px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.chip:focus-visible,nav a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+section.pad{padding-block:64px}
+.bleed{margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)))}
+.pagehead{padding-block:56px 20px;text-align:center}
+.pagehead p{margin:0 auto;color:var(--muted)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:24px}
+.grid{display:grid;gap:20px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+.num{width:44px;height:44px;border-radius:12px;background:var(--cream);display:flex;align-items:center;justify-content:center;color:var(--red);font-family:var(--f-display);font-weight:700;margin-bottom:14px}
+.chip{font:inherit;font-size:13px;font-weight:600;cursor:pointer;border-radius:999px;border:1px solid var(--line);padding:6px 14px;background:var(--paper);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:24px}
+.tag{display:inline-block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--red);background:var(--cream);border-radius:999px;padding:4px 10px}
+.empty{text-align:center;color:var(--soft);padding:40px 24px;background:var(--paper);border:1px dashed var(--line);border-radius:18px}
+.note{font-size:13px;color:var(--soft)}
+
+/* Cabeçalho */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--paper);border-bottom:1px solid var(--line)}
+header.top .container{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--red)}
+.brand svg{width:40px;height:36px}
+.brand b{font-family:var(--f-display);font-size:22px;letter-spacing:.14em}
+.brand small{display:block;white-space:nowrap;font-size:10px;letter-spacing:.16em;color:var(--soft);font-weight:600;text-transform:uppercase}
+nav.main{display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end}
+nav.main a{font-size:14px;font-weight:500;color:var(--ink);text-decoration:none;padding:8px 10px;border-radius:8px}
+nav.main a:hover{color:var(--red)}
+nav.main a[aria-current="page"]{color:var(--red);background:var(--cream)}
+nav.main a.new::after{content:"novo";font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--gold);border-radius:4px;padding:1px 4px;margin-left:5px;vertical-align:2px}
+.menu-btn{display:none}
+@media (max-width:1300px){
+  .menu-btn{display:inline-flex}
+  nav.main{display:none;position:absolute;left:0;right:0;top:100%;background:var(--paper);border-bottom:1px solid var(--line);flex-direction:column;padding:8px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+  nav.main.open{display:flex}
+  nav.main a{padding:12px 10px}
+}
+
+/* Início */
+.hero{border-radius:28px;background:linear-gradient(135deg,var(--wine),var(--red));color:var(--cream);padding:88px 60px;position:relative;overflow:hidden;margin-top:28px}
+.hero h1{color:var(--cream);font-size:clamp(32px,5.5vw,60px);max-width:780px;margin:10px 0 18px}
+.hero p{color:var(--cream);opacity:.92;max-width:580px;font-size:17px}
+.hero .eyebrow{color:var(--gold)}
+.hero svg.temple{position:absolute;right:-40px;bottom:-40px;width:420px;opacity:.09;color:var(--cream);pointer-events:none}
+@media (max-width:700px){.hero{padding:52px 24px}.hero svg.temple{width:220px}}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:center}
+@media (max-width:820px){.split{grid-template-columns:1fr}}
+.photo{width:100%;border-radius:20px;display:block;aspect-ratio:3/2;object-fit:cover;max-width:100%}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 8px;text-align:center}
+.stat b{display:block;font-family:var(--f-display);font-size:30px;color:var(--red);font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--soft)}
+.dark{background:var(--wine);color:var(--cream)}
+.dark h2{color:var(--cream)}
+.house{border-top:5px solid var(--hc);}
+.house .motto{font-style:italic;color:var(--gold);font-size:14px;margin:4px 0 10px}
+.house .tag{color:var(--hc)}
+
+/* Casas */
+.house-full{background:var(--paper);border:1px solid var(--line);border-left:8px solid var(--hc);border-radius:22px;padding:36px;margin-bottom:24px}
+.house-full dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;font-size:15px;margin:16px 0 20px}
+.house-full dt{color:var(--hc);font-weight:600}
+.house-full dd{margin:0}
+@media (max-width:600px){.house-full{padding:22px}.house-full dl{grid-template-columns:1fr}}
+.quad{display:grid;grid-template-columns:1fr 1fr;border-radius:18px;overflow:hidden;max-width:420px;margin:0 auto;aspect-ratio:1;border:1px solid var(--line)}
+.quad div{display:flex;align-items:center;justify-content:center;font-family:var(--f-display);font-weight:700;color:#fff;font-size:clamp(13px,1.6vw,19px);text-align:center;flex-direction:column;padding:6px;min-width:0;overflow-wrap:anywhere}
+.quad small{font-family:var(--f-body);font-weight:500;font-size:12px;opacity:.9}
+
+/* Listas editáveis */
+.editbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.form{background:var(--paper);border:1.5px solid var(--gold);border-radius:18px;padding:22px;margin-bottom:22px}
+.form .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}
+.form label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted)}
+.form .wide{grid-column:1/-1}
+input,select,textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
+textarea{min-height:70px;resize:vertical}
+.confirm{display:inline-flex;gap:6px;align-items:center;font-size:13px}
+.mini{display:flex;gap:6px}
+.status-line{font-size:13px;color:var(--soft);margin:0 0 12px}
+
+/* Conquistas */
+.trophies{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:28px}
+@media (max-width:720px){.trophies{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.year{font-family:var(--f-display);font-size:22px;color:var(--gold);margin:28px 0 10px;display:flex;align-items:center;gap:12px}
+.year::after{content:"";flex:1;height:1px;background:var(--line)}
+.ach{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:16px;align-items:start;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:10px}
+.ach .res{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.06em;border-radius:10px;padding:8px 10px;text-align:center;background:var(--cream);color:var(--wine)}
+.ach .res.gold{background:#F3E6C9;color:#7A5A16}
+.ach .res.silver{background:#ECECEC;color:#4A4A4A}
+.ach h3{font-family:var(--f-body);font-size:17px;color:var(--ink);font-weight:700;margin-bottom:2px}
+.ach .who{font-size:15px}
+.ach .meta{font-size:13px;color:var(--soft)}
+@media (max-width:640px){.ach{grid-template-columns:1fr}.ach .res{justify-self:start}}
+
+/* Gestão */
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:18px}
+.person{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;text-align:center;position:relative}
+.avatar{width:112px;height:112px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;font-family:var(--f-display);font-size:34px;color:#fff;background:var(--hc,var(--red));overflow:hidden;border:4px solid var(--cream)}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar img+span{display:none}
+.person b{display:block;font-size:16px}
+.person .role{color:var(--red);font-weight:600;font-size:14px}
+.person .extra{font-size:13px;color:var(--soft)}
+.person .mini{justify-content:center;margin-top:10px}
+.group-title{font-family:var(--f-display);color:var(--wine);font-size:20px;margin:30px 0 14px}
+
+/* Formação */
+.pl{display:grid;gap:10px}
+.vid{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.vid .n{font-family:var(--f-mono);font-weight:700;color:var(--gold);font-size:18px;text-align:center}
+.vid b{display:block}
+.vid .meta{font-size:13px;color:var(--soft)}
+.vid.has-thumb{grid-template-columns:44px 168px minmax(0,1fr) auto}
+.vid .thumb{position:relative;display:block;width:168px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,var(--wine),var(--red));max-width:100%}
+.vid .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.vid .thumb span{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:26px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+@media (max-width:720px){.vid.has-thumb{grid-template-columns:32px minmax(0,1fr)}.vid .thumb{grid-column:2;width:100%}.vid.has-thumb>div:nth-child(3),.vid.has-thumb .act{grid-column:2}}
+.player{position:fixed;inset:0;z-index:200;background:rgba(15,8,8,.88);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.player .box{width:min(1100px,100%);}
+.player .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#fff;margin-bottom:10px}
+.player .bar b{font-size:16px;min-width:0}
+.player .frame{position:relative;width:100%;aspect-ratio:16/9;max-height:80vh;background:#000;border-radius:14px;overflow:hidden}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.player .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+.vid a.play{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:600;font-size:14px;color:#fff;background:var(--red);border-radius:999px;padding:8px 14px}
+@media (max-width:560px){.vid{grid-template-columns:32px minmax(0,1fr)}.vid .act{grid-column:2}}
+
+/* Materiais */
+a.mat{display:flex;gap:16px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px;color:inherit;text-decoration:none}
+a.mat:hover{border-color:var(--red)}
+.mat .type{flex:none;width:48px;height:58px;border-radius:8px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.mat b{display:block}
+.mat .d{font-size:14px;color:var(--soft)}
+
+/* Debatekeeper */
+.dk{background:var(--ink);color:#F5EFE6;border-radius:26px;padding:26px;position:relative}
+.dk.fs{position:fixed;inset:0;z-index:100;border-radius:0;display:flex;flex-direction:column;justify-content:space-between;gap:1.2vh;overflow:hidden;
+  padding:max(2.5vh,env(safe-area-inset-top,0px)) max(3vw,env(safe-area-inset-right,0px)) max(2.5vh,env(safe-area-inset-bottom,0px)) max(3vw,env(safe-area-inset-left,0px))}
+.dk.fs .dk-who{margin-top:0}
+.dk.fs .dk-who .name{font-size:min(4.2vw,6vh)}
+.dk.fs .dk-who .pos,.dk.fs .dk-who .team{font-size:min(1.6vw,2.4vh)}
+.dk.fs .clock{font-size:min(24vw,34vh);margin:0}
+.dk.fs .dk-state{font-size:min(2.6vw,4vh);min-height:0}
+.dk.fs .track{margin:0 auto;width:100%}
+.dk.fs .dk-hint{display:none}
+.dk.fs .dk-ctrl{margin-top:0}
+.dk.fs .dk-ctrl .btn{padding:min(1.2vh,10px) 18px}
+.dk.fs .dk-keys{display:none}
+.dk.fs .order{grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:0}
+.dk.fs .order button{padding:min(1vh,8px) 8px;font-size:min(1.4vw,2vh)}
+.dk.fs .order button small{font-size:min(1.1vw,1.6vh)}
+body.dk-open{overflow:hidden}
+.dk-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.dk-modes{display:flex;gap:6px;flex-wrap:wrap}
+.dk .chip{background:transparent;color:#F5EFE6;border-color:rgba(245,239,230,.3)}
+.dk .chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.dk-who{text-align:center;margin-top:22px}
+.dk-who .pos{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.dk-who .name{font-family:var(--f-display);font-size:clamp(22px,3.4vw,36px);color:#fff}
+.dk-who .team{font-size:14px;color:rgba(245,239,230,.7)}
+.clock{font-family:var(--f-body);font-weight:700;letter-spacing:-.02em;font-size:clamp(84px,17vw,210px);text-align:center;line-height:1;margin:14px 0 6px;font-variant-numeric:tabular-nums;color:#fff;transition:color .2s}
+.dk-state{text-align:center;font-weight:700;font-size:clamp(16px,2.2vw,22px);letter-spacing:.06em;text-transform:uppercase;min-height:1.6em}
+.dk[data-phase="protected"] .clock{color:#E9E2D6}.dk[data-phase="protected"] .dk-state{color:#BDB3A6}
+.dk[data-phase="poi"] .clock{color:#7FD3A0}.dk[data-phase="poi"] .dk-state{color:#7FD3A0}
+.dk[data-phase="closing"] .clock{color:#F2C46B}.dk[data-phase="closing"] .dk-state{color:#F2C46B}
+.dk[data-phase="grace"] .clock,.dk[data-phase="over"] .clock{color:#FF7A70}.dk[data-phase="grace"] .dk-state,.dk[data-phase="over"] .dk-state{color:#FF7A70}
+.dk[data-phase="over"] .clock{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.dk[data-phase="over"] .clock{animation:none}}
+.track{position:relative;height:12px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin:18px auto 6px;max-width:760px;display:flex}
+.track i{display:block;height:100%}
+.track .cursor{position:absolute;top:-3px;bottom:-3px;width:3px;background:#fff;border-radius:2px;left:0}
+.marks{position:relative;width:100%;max-width:760px;height:18px;margin:0 auto;font-size:12px;color:rgba(245,239,230,.6);font-family:var(--f-mono)}
+.marks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.marks span:first-child{transform:none}
+.clock{cursor:text}
+.clock-edit{display:block;margin:14px auto 6px;width:min(100%,6.2ch);font:700 clamp(64px,12vw,150px) var(--f-body);text-align:center;background:rgba(255,255,255,.06);color:#fff;border:2px solid var(--gold);border-radius:16px;padding:0 8px;font-variant-numeric:tabular-nums}
+.dk.fs .clock-edit{font-size:min(20vw,28vh);margin:0 auto}
+.dk-hint{text-align:center;font-size:12px;color:rgba(245,239,230,.55);min-height:1.2em}
+.dk-ctrl{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px}
+.dk-ctrl .btn{background:transparent;color:#F5EFE6;border-color:rgba(245,239,230,.4)}
+.dk-ctrl .btn.solid{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.dk-keys{text-align:center;font-size:12px;color:rgba(245,239,230,.55);margin-top:14px}
+.dk-keys kbd{font-family:var(--f-mono);border:1px solid rgba(245,239,230,.3);border-radius:4px;padding:0 5px}
+.order{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:22px}
+@media (max-width:760px){.order{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.order button{font:inherit;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(245,239,230,.15);border-radius:10px;padding:8px 10px;color:#F5EFE6;cursor:pointer}
+.order button[aria-current="true"]{border-color:var(--gold);background:rgba(184,149,90,.18)}
+.order button small{display:block;font-size:11px;color:rgba(245,239,230,.6)}
+.order button .t{font-family:var(--f-mono);font-size:12px;color:rgba(245,239,230,.75)}
+.order button .t.over{color:#FF7A70}
+.tblbox{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.motion{font-family:var(--f-display);font-size:clamp(20px,2.6vw,28px);color:var(--wine);text-align:center;margin:10px auto;max-width:760px;min-height:3em;display:flex;align-items:center;justify-content:center}
+.info{background:var(--cream);border-radius:12px;padding:12px 16px;font-size:14px;max-width:760px;margin:0 auto 12px}
+.draw-out{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+@media (max-width:720px){.draw-out{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.draw-out div{background:var(--cream);border-radius:12px;padding:12px}
+.draw-out b{display:block;color:var(--red);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+
+.demo{background:var(--gold);color:var(--ink);font-size:13px;font-weight:600;text-align:center;padding-block:6px}
+footer{background:var(--wine);color:var(--cream);margin-top:64px}
+footer .container{padding-block:36px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:14px}
+footer a{color:var(--cream)}
+</style>
+</head>
+<body>
+
+<header class="top gut">
+  <div class="container">
+    <a class="brand" href="#inicio" aria-label="Senatus, início">
+      <svg viewBox="0 0 100 90" fill="currentColor" aria-hidden="true"><polygon points="50,3 97,21 3,21"/><rect x="10" y="24" width="80" height="5"/><rect x="17" y="32" width="11" height="41"/><rect x="36" y="32" width="11" height="41"/><rect x="54" y="32" width="11" height="41"/><rect x="72" y="32" width="11" height="41"/><path d="M8 76h84v10c-28-4-56-4-84 0z"/></svg>
+      <span><b>SENATUS</b><small>Sociedade de Debates · UFMG</small></span>
+    </a>
+    <button class="btn sm menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="main" id="nav" aria-label="Páginas">
+      <a href="#inicio">Início</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#casas">Casas</a>
+      <a href="#conquistas" class="new">Conquistas</a>
+      <a href="#gestao" class="new">Gestão</a>
+      <a href="#formacao" class="new">Formação</a>
+      <a href="#debatekeeper" class="new">Debatekeeper</a>
+      <a href="#psel" class="new">PSEL</a>
+      <a href="#materiais">Materiais</a>
+      <a href="#artigos">Artigos</a>
+      <a href="#contato">Contato</a>
+    </nav>
+  </div>
+</header>
+
+<div class="demo gut"><div class="container">Protótipo para apresentação · conquistas e gestão usam personagens fictícios; os vídeos são reais</div></div>
+<main>
+<!-- INÍCIO -->
+<section id="v-inicio" class="gut" data-view>
+  <div class="container">
+    <div class="hero">
+      <svg class="temple" viewBox="0 0 100 90" fill="currentColor" aria-hidden="true"><polygon points="50,3 97,21 3,21"/><rect x="10" y="24" width="80" height="5"/><rect x="17" y="32" width="11" height="41"/><rect x="36" y="32" width="11" height="41"/><rect x="54" y="32" width="11" height="41"/><rect x="72" y="32" width="11" height="41"/><path d="M8 76h84v10c-28-4-56-4-84 0z"/></svg>
+      <div class="eyebrow">Desde 2014 · Universidade Federal de Minas Gerais</div>
+      <h1>Uma das maiores sociedades de debate do país.</h1>
+      <p>Fundado em 2014 por alunos da UFMG, o Senatus valoriza o discurso de qualidade e promove um espaço democrático, livre de restrições ideológicas, para quem quer aprimorar sua capacidade argumentativa.</p>
+      <div class="row" style="margin-top:22px"><a class="btn light" href="#sobre">Conheça o Senatus</a><a class="btn ghost-light" href="#psel">Fazer o Diagrama de Pomps</a></div>
+    </div>
+  </div>
+  <div class="container">
+    <section class="pad split">
+      <img class="photo" src="img/turma.jpg" alt="Membros do Senatus reunidos com a bandeira da sociedade em um campeonato">
+      <div>
+        <div class="eyebrow r">Sobre o Senatus</div>
+        <h2>Essa é a nossa história</h2>
+        <div class="rule"></div>
+        <p class="muted">O Senatus é um projeto de extensão da UFMG fundado em 2014, uma das primeiras sociedades de debates do Brasil. Nasceu quando um grupo de jovens decidiu levar a dinâmica dos debates competitivos e do British Parliamentary para dentro da universidade, o mesmo grupo que pouco antes fundou o Instituto Brasileiro de Debates (IBD).</p>
+        <p class="muted">Semanalmente, reunimos nossos membros em módulos de oratória, argumentação e conhecimentos gerais, seguidos de debates-treino com avaliação personalizada.</p>
+        <div class="stats"><div class="stat"><b>2014</b><span>Fundação</span></div><div class="stat"><b>4</b><span>Casas</span></div><div class="stat"><b>130+</b><span>Membros</span></div></div>
+        <a class="btn" href="#sobre">Leia a história completa</a>
+      </div>
+    </section>
+  </div>
+  <section class="pad gut bleed" style="background:var(--paper);border-block:1px solid var(--line)">
+    <div class="container">
+      <div class="center"><div class="eyebrow r">O que fazemos</div><h2>Nosso foco principal</h2><div class="rule"></div></div>
+      <div class="grid g4">
+        <div class="card"><div class="num">I</div><h3>Campeonatos</h3><p class="muted small">Equipes em competições regionais, nacionais e internacionais.</p></div>
+        <div class="card"><div class="num">II</div><h3>Oratória e argumentação</h3><p class="muted small">Módulos semanais de técnica, retórica e prática de debate.</p></div>
+        <div class="card"><div class="num">III</div><h3>Discussões e networking</h3><p class="muted small">Um espaço plural para debater com quem pensa diferente.</p></div>
+        <div class="card"><div class="num">IV</div><h3>Formação</h3><p class="muted small">Playlist de aulas, materiais e um cronômetro de debate próprio.</p></div>
+      </div>
+    </div>
+  </section>
+  <div class="container">
+    <section class="pad">
+      <div class="editbar"><div><div class="eyebrow r">Conquistas recentes</div><h2>No pódio</h2></div><a class="btn" href="#conquistas">Ver todas</a></div>
+      <div id="home-ach"></div>
+    </section>
+  </div>
+  <section class="pad dark gut bleed">
+    <div class="container">
+      <div class="center"><div class="eyebrow">As quatro casas</div><h2>Divididos pelas ideias, unidos pelo debate</h2><div class="rule"></div>
+      <p style="color:var(--cream);opacity:.85">Após o processo seletivo, cada membro é designado a uma casa de acordo com seu alinhamento no Diagrama de Pomps. Cada casa tem mascote, lema e liderança próprios.</p></div>
+      <div class="grid g4" id="home-houses" style="margin-top:28px"></div>
+      <div class="center" style="margin-top:28px"><a class="btn light" href="#casas">Conheça as casas</a></div>
+    </div>
+  </section>
+</section>
+
+<!-- SOBRE -->
+<section id="v-sobre" class="gut" data-view hidden>
+  <div class="pagehead"><div class="eyebrow r">Quem somos</div><h1>Sobre o Senatus</h1><div class="rule" style="margin-inline:auto"></div><p>Uma das maiores, mais tradicionais e influentes sociedades de debates do Brasil, com debatedores e juízes renomados e uma história repleta de conquistas em campeonatos regionais, nacionais e internacionais.</p></div>
+  <div class="container">
+    <section class="pad split">
+      <div>
+        <div class="eyebrow r">Nossa história</div><h2>Desde 2014 na UFMG</h2><div class="rule"></div>
+        <p class="muted">O Senatus é um projeto de extensão vinculado à Universidade Federal de Minas Gerais (UFMG). A sociedade foi fundada em 2014, sendo, portanto, uma das primeiras do Brasil. Nasceu quando um grupo de jovens, que almejavam deixar um legado para a universidade e mudar a política e a sociedade, se juntou para levar a dinâmica dos debates competitivos e do British Parliamentary para dentro da UFMG. Esse mesmo grupo foi o responsável por, pouco antes, fundar o Instituto Brasileiro de Debates (IBD).</p>
+      </div>
+      <img class="photo" src="img/turma.jpg" alt="Membros do Senatus em um campeonato">
+    </section>
+    <div class="center"><div class="eyebrow r">Como funcionamos</div><h2>Formação, prática e comunidade</h2><div class="rule"></div></div>
+    <div class="grid g3">
+      <div class="card"><div class="num">I</div><h3>Encontros semanais</h3><p class="muted small">Reuniões semanais com módulos de aprendizado e treinamento: cursos de conhecimentos gerais, oratória e argumentação, seguidos de debates-treino e avaliação personalizada dos debatedores.</p></div>
+      <div class="card"><div class="num">II</div><h3>PAM e Mentoria</h3><p class="muted small">Dois programas que garantem uma recepção próxima e personalizada: cada novo membro conta com o apoio de um mentor com mais prática e conhecimento do Senatus.</p></div>
+      <div class="card"><div class="num">III</div><h3>Além da universidade</h3><p class="muted small">Aulas de oratória para grupos e instituições de ensino dentro e fora da UFMG, além da promoção e mediação de debates de grupos acadêmicos e políticos.</p></div>
+    </div>
+    <section class="pad narrow">
+      <p class="muted">Acima de tudo, prezamos pelo estabelecimento de relações profundas e construtivas entre nossos membros, que se configuram como uma verdadeira família. O resultado de tamanho esforço e dedicação pode ser verificado nas inúmeras conquistas em campeonatos e na relevância do Senatus no movimento de debates como um todo.</p>
+    </section>
+    <div class="center"><div class="eyebrow r">Na mídia</div><h2>Senatus na imprensa</h2><div class="rule"></div></div>
+    <div class="grid g2">
+      <div class="card"><img class="photo" src="img/cnn.jpg" alt="Lucas Carlos Lima, orientador do Senatus, comentando na CNN Brasil" style="margin-bottom:14px"><div class="tag">28/02/2022</div><h3 style="margin-top:8px">Senatus na CNN</h3><p class="muted small" style="margin-top:6px">Lucas Carlos Lima, professor adjunto de Direito Internacional da UFMG e orientador do Senatus, foi convidado pelo programa "Visão CNN" para comentar os crimes de guerra na Ucrânia.</p></div>
+      <div class="card"><div class="tag">13/11/2019</div><h3 style="margin-top:8px">Projeto da UFMG ajuda estudantes a potencializar capacidade de debater grandes temas</h3><p class="muted small" style="margin-top:6px">Debates, discussões políticas, cursos de oratória e argumentação: matéria sobre o Senatus, que na época reunia mais de 130 membros.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CASAS -->
+<section id="v-casas" class="gut" data-view hidden>
+  <div class="pagehead"><div class="eyebrow r">As quatro casas</div><h1>Casas do Senatus</h1><div class="rule" style="margin-inline:auto"></div><p>Para que os membros possam se aprofundar em suas áreas de interesse e participar de discussões profundas sobre espectros políticos opostos, o Senatus é dividido em casas. Após o teste de alinhamento político (Diagrama de Pomps) e a entrevista do processo seletivo, cada membro é designado a uma delas.</p></div>
+  <div class="container" style="margin-top:28px">
+    <div class="quad" aria-label="Diagrama das quatro casas: coletivo no alto, individual embaixo, razão à esquerda, tradição à direita">
+      <div style="background:var(--farrapos)">Farrapos<small>Coletivo · Razão</small></div>
+      <div style="background:var(--almirantes)">Almirantes<small>Coletivo · Tradição</small></div>
+      <div style="background:var(--mascates)">Mascates<small>Individual · Razão</small></div>
+      <div style="background:var(--alferes)">Alferes<small>Individual · Tradição</small></div>
+    </div>
+    <div id="houses-full" style="margin-top:40px"></div>
+  </div>
+</section>
+
+<!-- CONQUISTAS -->
+<section id="v-conquistas" class="gut" data-view hidden>
+  <div class="pagehead"><div class="eyebrow r">Quadro de honra</div><h1>Conquistas</h1><div class="rule" style="margin-inline:auto"></div><p>Títulos, finais e prêmios individuais dos membros do Senatus. Atualizados a cada campeonato.</p></div>
+  <div class="narrow">
+    <div class="trophies" id="ach-stats"></div>
+    <div class="editbar"><div class="chips" id="ach-filters" style="margin:0;justify-content:flex-start"></div></div>
+    <div id="ach-form"></div>
+    <p class="status-line" id="ach-status"></p>
+    <div id="ach-list"></div>
+  </div>
+</section>
+
+<!-- GESTÃO -->
+<section id="v-gestao" class="gut" data-view hidden>
+  <div class="pagehead"><div class="eyebrow r">Quem faz o Senatus</div><h1>Gestão</h1><div class="rule" style="margin-inline:auto"></div><p>Presidência, diretorias e lideranças das casas na gestão atual.</p></div>
+  <div class="container">
+    
+    <div id="team-form"></div>
+    <p class="status-line" id="team-status"></p>
+    <div id="team-list"></div>
+  </div>
+</section>
+
+<!-- FORMAÇÃO -->
+<section id="v-formacao" class="gut" data-view hidden>
+  <div class="pagehead"><div class="eyebrow r">Playlist de formação</div><h1>Formação</h1><div class="rule" style="margin-inline:auto"></div><p>Aulas em vídeo organizadas por trilha: introdução, adjudicação, cada posição do Parlamentar Britânico, eixos temáticos e finais do Mundial para assistir. Comece pelo número 1 de cada trilha.</p></div>
+  <div class="narrow">
+    <div class="chips" id="pl-filters"></div>
+    <div class="editbar"><span class="note" id="pl-count"></span></div>
+    <div id="pl-form"></div>
+    <p class="status-line" id="pl-status"></p>
+    <div id="pl-list"></div>
+  </div>
+</section>
+
+<!-- DEBATEKEEPER -->
+<section id="v-debatekeeper" class="gut" data-view hidden>
+  <div class="pagehead"><div class="eyebrow r">Ferramentas</div><h1>Debatekeeper</h1><div class="rule" style="margin-inline:auto"></div><p>Cronômetro completo do Parlamentar Britânico: oito falas em sequência, sinais sonoros, contagem de POIs e o registro do tempo de cada orador para a adjudicação.</p></div>
+  <div class="container">
+    <div class="dk" id="dk" data-phase="protected">
+      <div class="dk-top">
+        <div class="dk-modes" role="group" aria-label="Modo">
+          <button class="chip" type="button" data-mode="round" aria-pressed="true">Rodada BP</button>
+          <button class="chip" type="button" data-mode="prep" aria-pressed="false">Preparação</button>
+        </div>
+        <div class="dk-modes" role="group" aria-label="Duração das falas">
+          <button class="chip" type="button" data-len="7" aria-pressed="true">7 min</button>
+          <button class="chip" type="button" data-len="5" aria-pressed="false">5 min</button>
+          <button class="chip" type="button" data-len="4" aria-pressed="false">4 min</button>
+        </div>
+      </div>
+      <div class="dk-who"><div class="pos" id="dk-pos">1ª fala · Governo de Abertura</div><div class="name" id="dk-name">Primeiro-Ministro</div><div class="team" id="dk-team"></div></div>
+      <div class="clock" id="dk-clock" aria-live="off" title="Clique para editar o tempo">00:00</div>
+      <div class="dk-state" id="dk-state" role="status">Tempo protegido</div>
+      <div class="dk-hint" id="dk-hint">Clique no relógio para digitar o tempo exato.</div>
+      <div class="track" id="dk-track"><span class="cursor" id="dk-cursor"></span></div>
+      <div class="marks" id="dk-marks"></div>
+      <div class="dk-ctrl">
+        <button class="btn" type="button" id="dk-prev">← Anterior</button>
+        <button class="btn solid" type="button" id="dk-start">Iniciar</button>
+        <button class="btn" type="button" id="dk-next">Próxima →</button>
+        <button class="btn" type="button" id="dk-poi">POI aceito <span id="dk-poin">0</span></button>
+        <button class="btn" type="button" id="dk-minus" aria-label="Tirar 10 segundos">−10 s</button>
+        <button class="btn" type="button" id="dk-plus" aria-label="Somar 10 segundos">+10 s</button>
+        <button class="btn" type="button" id="dk-reset">Zerar fala</button>
+        <button class="btn" type="button" id="dk-sound" aria-pressed="true">Som ligado</button>
+        <button class="btn" type="button" id="dk-full">Tela cheia</button>
+      </div>
+      <div class="dk-keys">Atalhos: <kbd>espaço</kbd> iniciar/pausar · <kbd>→</kbd> próxima · <kbd>←</kbd> anterior · <kbd>P</kbd> POI · <kbd>R</kbd> zerar · <kbd>−</kbd> <kbd>+</kbd> 10 s · <kbd>E</kbd> editar tempo · <kbd>F</kbd> tela cheia</div>
+      <div class="order" id="dk-order"></div>
+    </div>
+
+    <div class="grid g2" style="margin-top:28px">
+      <div class="card">
+        <h3>Rodada</h3>
+        <p class="muted small" style="margin-top:6px">Nome das duplas e dos oradores aparecem no relógio e no registro. Pode deixar em branco.</p>
+        <div class="grid g2" id="dk-teams" style="gap:10px;margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h3>Sorteio de posições</h3>
+        <p class="muted small" style="margin-top:6px">Um nome por linha: 4 duplas, ou 8 debatedores (que serão sorteados em duplas).</p>
+        <label for="draw-in" class="note">Nomes</label>
+        <textarea id="draw-in" rows="5" placeholder="Ana e Bruno&#10;Carla e Davi&#10;Eva e Fábio&#10;Gil e Helena"></textarea>
+        <div class="row" style="margin-top:10px"><button class="btn solid sm" type="button" id="draw-go">Sortear</button><button class="btn sm" type="button" id="draw-use" disabled>Usar nesta rodada</button></div>
+        <div class="draw-out" id="draw-out"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <div class="editbar" style="margin:0 0 10px"><h3>Registro de tempo</h3><button class="btn sm" type="button" id="dk-clear">Nova rodada</button></div>
+      <div class="tblbox"><table><thead><tr><th>#</th><th>Posição</th><th>Orador</th><th>Duração</th><th>Situação</th><th>POIs</th></tr></thead><tbody id="dk-log"></tbody></table></div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <div class="center"><h3>Sorteio de moção</h3></div>
+      <div class="chips" id="mo-filters" style="margin-top:14px"></div>
+      <div class="motion" id="mo-text">Escolha um tema e sorteie.</div>
+      <div class="info" id="mo-info" hidden></div>
+      <div class="row" style="justify-content:center"><button class="btn solid" type="button" id="mo-go">Sortear moção</button><button class="btn" type="button" id="mo-prep">Iniciar preparação (15 min)</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESSO SELETIVO -->
+<section id="v-psel" class="gut" data-view hidden>
+  <div class="pagehead"><div class="eyebrow r">Processo seletivo</div><h1>Diagrama de Pomps</h1><div class="rule" style="margin-inline:auto"></div><p>O teste que posiciona cada candidato nos dois eixos do Senatus e indica a casa mais próxima. Leva de 6 a 10 minutos.</p></div>
+  <div class="container">
+    <section class="split" style="padding-block:24px 48px">
+      <div>
+        <div class="eyebrow r">Como funciona</div><h2>Perguntas que se adaptam a você</h2><div class="rule"></div>
+        <p class="muted">São entre 16 e 28 perguntas, escolhidas uma a uma conforme as respostas anteriores. Há situações do dia a dia, decisões que você tomaria no lugar de quem governa, perguntas em duas etapas (posição e depois o motivo) e escalas usadas na psicologia política.</p>
+        <p class="muted">Não há resposta certa. No fim você vê sua casa, quanto pende para cada lado dos eixos e a afinidade com as quatro casas, além de um código para colar no formulário de inscrição.</p>
+        <div class="row" style="margin-top:18px"><a class="btn solid" href="psel.html">Fazer o teste</a><a class="btn" href="#casas">Conhecer as casas</a></div>
+        <p class="note" style="margin-top:14px">O resultado é preliminar: a alocação final também considera a entrevista.</p>
+      </div>
+      <div class="quad" aria-label="Os dois eixos: coletivo e individual, razão e tradição">
+        <div style="background:var(--farrapos)">Farrapos<small>Coletivo · Razão</small></div>
+        <div style="background:var(--almirantes)">Almirantes<small>Coletivo · Tradição</small></div>
+        <div style="background:var(--mascates)">Mascates<small>Individual · Razão</small></div>
+        <div style="background:var(--alferes)">Alferes<small>Individual · Tradição</small></div>
+      </div>
+    </section>
+    <div class="grid g3">
+      <div class="card"><div class="num">I</div><h3>Responda</h3><p class="muted small">16 a 28 perguntas. O teste termina sozinho quando já tem informação suficiente.</p></div>
+      <div class="card"><div class="num">II</div><h3>Veja seu perfil</h3><p class="muted small">Casa principal, porcentagem em cada eixo e afinidade com as quatro casas, num mapa.</p></div>
+      <div class="card"><div class="num">III</div><h3>Envie o código</h3><p class="muted small">Copie o código do resultado e cole no formulário de inscrição do PSEL.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- MATERIAIS -->
+<section id="v-materiais" class="gut" data-view hidden>
+  <div class="pagehead"><div class="eyebrow r">Materiais</div><h1>Biblioteca do debatedor</h1><div class="rule" style="margin-inline:auto"></div><p>Cartilhas, manuais e cursos para quem está começando e para quem quer ir mais longe no debate competitivo.</p></div>
+  <div class="narrow grid" id="mat-list" style="gap:12px"></div>
+</section>
+
+<!-- ARTIGOS -->
+<section id="v-artigos" class="gut" data-view hidden>
+  <div class="pagehead"><div class="eyebrow r">Artigos</div><h1>Artigos do Senatus</h1><div class="rule" style="margin-inline:auto"></div><p>Técnica, estratégia e reflexão sobre debate competitivo, escritas pelos nossos membros.</p></div>
+  <div class="narrow"><div class="empty">Os primeiros artigos do Senatus chegam em breve.</div></div>
+</section>
+
+<!-- CONTATO -->
+<section id="v-contato" class="gut" data-view hidden>
+  <div class="pagehead"><div class="eyebrow r">Contato institucional</div><h1>Fale com o Senatus</h1><div class="rule" style="margin-inline:auto"></div><p>Parcerias, eventos, imprensa, aulas de oratória para escolas e instituições ou mediação de debates: escreva para a diretoria.</p></div>
+  <div class="narrow grid g2">
+    <div class="card">
+      <h3>E-mail</h3>
+      <p style="margin-top:8px;font-size:18px;user-select:all" id="mail">institutosenatus@gmail.com</p>
+      <div class="row"><button class="btn solid sm" type="button" id="mail-copy">Copiar e-mail</button><span class="note" id="mail-msg" role="status"></span></div>
+    </div>
+    <div class="card">
+      <h3>Endereço</h3>
+      <p class="muted" style="margin-top:8px">Senatus · Faculdade de Direito da UFMG<br>Av. João Pinheiro, 100 · Centro<br>Belo Horizonte · MG, 30130-180</p>
+      <div class="row"><a class="btn sm" href="https://www.instagram.com/senatusufmg/">Instagram @senatusufmg</a><a class="btn sm" href="https://linktr.ee/senatusufmg">Linktree</a></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="player" id="player" hidden role="dialog" aria-modal="true" aria-labelledby="player-title">
+  <div class="box">
+    <div class="bar"><b id="player-title"></b><span class="row"><a class="btn sm" id="player-yt" href="#">Abrir no YouTube</a><button class="btn sm" type="button" id="player-close">Fechar ✕</button></span></div>
+    <div class="frame" id="player-frame"></div>
+  </div>
+</div>
+
+<footer class="gut"><div class="container"><div><b style="font-family:var(--f-display);letter-spacing:.12em">SENATUS</b><br>Sociedade de Debates da UFMG · desde 2014</div><div>institutosenatus@gmail.com · <a href="https://www.instagram.com/senatusufmg/">@senatusufmg</a></div></div></footer>
+
+<script>
+/* =========================================================
+   SENATUS — dados fixos do site
+   ========================================================= */
+const HOUSES=[
+ {k:'A',name:'Almirantes',animal:'Leão',motto:'Audi nos rugiet',mottoPt:'Ouça-nos rugir!',axes:'Coletivistas · Tradicionalistas',axis:'Coletivismo · Tradicionalismo',color:'var(--almirantes)',cores:'Azul, branco e dourado',mascote:'Leão (Benedito, o mascote estatutário, e Adolfo)',nac:'Getúlio Vargas e Oswaldo Cruz',int:'Angela Merkel e Toyotomi Hideyoshi',ig:'almirantesufmg',
+  text:['A casa dos Almirantes pertence àqueles classificados no quadrante tradicionalismo-coletivismo. Somos a casa mais nova e, em pouco tempo, já demonstramos nossa força! Para nós, a história ensina e direciona o caminho do progresso como povo, nação e pátria. Tradição, disciplina, força e grandeza são alguns substantivos que definem os Almirantes.','Nossa casa reúne aqueles que reconhecem o dever de cada um para com o coletivo, a sabedoria do passado como chave do futuro e a importância da organização e do poder como ferramentas para alcançar o desenvolvimento conjunto. Por isso, acreditamos em um Estado organizado e eficaz.','O nome da casa é inspirado nas Revoltas da Armada, ocorridas entre 1891 e 1894, pela convergência entre os valores da Armada e os nossos: o respeito pela hierarquia e a preocupação com o povo, a busca pela justiça e a garantia da manutenção da ordem pela lei. Nosso mascote é o leão, símbolo do poder, da justiça e da coletividade. O azul é nossa cor principal, que, junto ao branco e ao dourado, faz alusão aos uniformes usados pela Armada.']},
+ {k:'L',name:'Alferes',animal:'Touro',motto:'Honoris et Valorem',mottoPt:'Honra e Valor',axes:'Individualistas · Tradicionalistas',axis:'Individualismo · Tradicionalismo',color:'var(--alferes)',cores:'Roxo com dourado',mascote:'Touro',nac:'Janaína Paschoal e Luiz Felipe Pondé',int:'Jordan Peterson e Margaret Thatcher',ig:'',
+  text:['A Filosofia, fundada por Sócrates, foi dividida em duas: Platão fundou a linha idealista e Aristóteles, a linha realista. Nossa casa está entre os herdeiros da visão realista-aristotélica. Não deixamos o ideal de lado; discordamos das premissas e das lentes utilizadas pelos idealistas e racionalistas. Optamos por ver o mundo como ele é.','Somos a casa que ousa desafiar os tempos dizendo, sem nos acanharmos, palavras como verdade, mérito, coragem e moral. Nossos sete valores primordiais: honra e valor, os dois principais, e também prudência, sacrifício, responsabilidade, perseverança e esperança.','Nosso nome foi inspirado pela Inconfidência Mineira e alude à patente militar de Tiradentes; a simbologia do alferes, um porta-estandarte, combina com os valores da casa. O touro representa o sacrifício, a ligação com a terra, o trabalho duro, a resistência e a esperança. Nossas cores são o roxo com detalhes em dourado vivo, remetendo à autoridade imperial de Roma.']},
+ {k:'F',name:'Farrapos',animal:'Lobo',motto:'',mottoPt:'',axes:'Coletivistas · Racionalistas',axis:'Coletivismo · Racionalismo',color:'var(--farrapos)',cores:'Vermelho',mascote:'Lobo',nac:'Lula e Tabata Amaral',int:'Bernie Sanders e Nelson Mandela',ig:'farraposufmg',
+  text:['Os Farrapos são os integrantes da casa correspondente ao quadrante racionalista-coletivista do Senatus. Os coletivistas analisam os ganhos e as métricas da sociedade colocando o coletivo como crivo moral ou compasso pelo qual as ações deveriam ser feitas. Isso não exclui valorizar as liberdades individuais: o coletivo é uma base imprescindível para a constituição do indivíduo e de sua identidade.','Enquanto a perspectiva tradicionalista se resume na cautela, nós, racionalistas, olhamos para o passado com menos otimismo. As estruturas não devem ser respeitadas a priori: devem se provar justificáveis pela razão antes de serem mantidas. Estamos dispostos a mudar instituições, lógicas de conduta e normas sociais que enxergamos como equivocadas.']},
+ {k:'M',name:'Mascates',animal:'Ouriço',motto:'Multa novit vulpes, verum echinus unum magnum',mottoPt:'A raposa sabe muitas coisas, mas o ouriço sabe uma coisa grande',axes:'Individualistas · Racionalistas',axis:'Individualismo · Racionalismo',color:'var(--mascates)',cores:'Amarelo',mascote:'Ouriço (o "Pinho")',nac:'FHC e Paulo Guedes',int:'Friedrich Hayek e Ayn Rand',ig:'',
+  text:['Os Mascates são a casa racionalista-individualista que, apesar de conhecida como a casa "de direita" do Senatus, abarca muito mais que isso. Por ser pautada no princípio da liberdade, nossas principais características são o respeito à opinião diversa e à autonomia de cada um para defender aquilo em que acredita. Nossa inspiração vem da Guerra dos Mascates, em 1710, entre Olinda e Recife.','Acreditamos na autonomia do indivíduo e que limitações à liberdade devem ser reduzidas e pontuais, pensadas pela lógica mais racional e verificável possível, sem distanciar o indivíduo da responsabilidade por suas ações. A casa abriga desde anarcocapitalistas até sociais-democratas. Somos a casa da ciência, do constante debate, da inexistência de verdades inquestionáveis. Nossa cor é o amarelo, cor da liberdade e do padrão-ouro.']}
+];
+const MATERIAIS=[
+ {titulo:'Cartilha de Apresentação · Senatus',descricao:'Quem somos, nossa história e como funciona a sociedade.',nivel:'Institucional',tipo:'PDF',link:'https://senatus.odoo.com/web/content/402'},
+ {titulo:'Manual de Debates',descricao:'O funcionamento do debate competitivo para os seus primeiros passos.',nivel:'Iniciante',tipo:'PDF',link:'https://senatus.odoo.com/web/content/403'},
+ {titulo:'Curso de Oratória · Parte 1',descricao:'Módulos I a IV do curso de oratória do Senatus.',nivel:'Oratória',tipo:'PDF',link:'https://senatus.odoo.com/web/content/404'}
+];
+const MOCOES=[
+ {tema:'Política',texto:'Esta Casa adotaria o voto facultativo no Brasil.'},
+ {tema:'Política',texto:'Esta Casa acredita que partidos de esquerda deveriam abandonar a pauta identitária em favor da pauta econômica.'},
+ {tema:'Política',texto:'Esta Casa adotaria mandatos únicos de 5 anos para o Executivo, sem reeleição.'},
+ {tema:'Relações Internacionais',texto:'Esta Casa acredita que o Brasil deveria buscar um assento permanente no Conselho de Segurança da ONU a qualquer custo diplomático.'},
+ {tema:'Relações Internacionais',texto:'Esta Casa prefere um mundo multipolar a um mundo unipolar.'},
+ {tema:'Relações Internacionais',texto:'Esta Casa, como a União Africana, criaria uma moeda única continental.'},
+ {tema:'Economia',texto:'Esta Casa implementaria uma renda básica universal no Brasil.'},
+ {tema:'Economia',texto:'Esta Casa tributaria grandes fortunas.'},
+ {tema:'Economia',texto:'Esta Casa lamenta a ascensão da economia de aplicativos.'},
+ {tema:'Tecnologia',texto:'Esta Casa proibiria o uso de inteligência artificial generativa em campanhas eleitorais.'},
+ {tema:'Tecnologia',texto:'Esta Casa proibiria redes sociais para menores de 16 anos.'},
+ {tema:'Educação',texto:'Esta Casa aboliria o vestibular e o ENEM em favor de sorteio entre aprovados por nota mínima.'},
+ {tema:'Educação',texto:'Esta Casa acredita que universidades públicas deveriam cobrar mensalidade dos alunos mais ricos.'},
+ {tema:'Justiça',texto:'Esta Casa adotaria o júri popular para crimes de corrupção.'},
+ {tema:'Justiça',texto:'Esta Casa descriminalizaria todas as drogas.'},
+ {tema:'Justiça',texto:'Esta Casa acredita que o STF deveria ter mandatos fixos para seus ministros.'},
+ {tema:'Social',texto:'Esta Casa lamenta a cultura do cancelamento.'},
+ {tema:'Social',texto:'Esta Casa prefere um mundo sem religiões organizadas.'},
+ {tema:'Meio Ambiente',texto:'Esta Casa proibiria a exploração de petróleo na Margem Equatorial.'},
+ {tema:'Meio Ambiente',texto:'Esta Casa acredita que ativistas climáticos deveriam adotar táticas de desobediência civil disruptiva.'},
+ {tema:'Arte & Cultura',texto:'Esta Casa acredita que museus deveriam devolver artefatos obtidos durante o período colonial.'},
+ {tema:'Arte & Cultura',texto:'Esta Casa separaria a obra do artista.'},
+ {tema:'Filosofia',texto:'Esta Casa prefere um mundo em que todos acreditam no livre-arbítrio, mesmo que ele não exista.',info:'Livre-arbítrio é a capacidade de escolher entre alternativas sem determinação prévia.'},
+ {tema:'Filosofia',texto:'Esta Casa, se pudesse, apagaria as próprias memórias mais dolorosas.'}
+];
+
+/* =========================================================
+   MOCK PARA APRESENTAÇÃO: personagens fictícios.
+   Para usar de verdade, troque estas listas pelos dados reais.
+   ========================================================= */
+const LOCAL={
+ conquistas:[
+  {data:"2026-10",torneio:"Torneio Gaúcho de Debates",resultado:"Campeão",quem:"Cícero Monteiro e Sofia Sofista",nivel:"Regional",obs:"Final unânime, 5 a 0"},
+  {data:"2026-10",torneio:"Torneio Gaúcho de Debates",resultado:"Melhor orador",quem:"Sofia Sofista",nivel:"Regional",obs:"Média de 82 pontos"},
+  {data:"2026-08",torneio:"Campeonato Mineiro de Debates",resultado:"Vice-campeão",quem:"Leônidas Contraponto e Marta Moção",nivel:"Regional",obs:""},
+  {data:"2026-07",torneio:"Copa Pan-Americana Universitária",resultado:"Semifinal",quem:"Dona Retórica Ferreira e Tiradentinho",nivel:"Internacional",obs:"Melhor campanha do Senatus no torneio"},
+  {data:"2026-05",torneio:"Copa Nacional de Debates",resultado:"Campeão",quem:"Bento Gonçalves Neto e Giovana Infoslide",nivel:"Nacional",obs:"Primeiro título nacional da dupla"},
+  {data:"2026-05",torneio:"Copa Nacional de Debates",resultado:"Juiz de final",quem:"Ademar Adjudicador",nivel:"Nacional",obs:""},
+  {data:"2026-03",torneio:"Torneio Interno de Calouros",resultado:"Campeão",quem:"Otávio Extensão e Valentina Whip",nivel:"Interno",obs:"Estreia dos dois em competição"},
+  {data:"2025-11",torneio:"Campeonato Brasileiro de Debates",resultado:"Quartas de final",quem:"Cícero Monteiro e Pinho, o Ouriço",nivel:"Nacional",obs:""},
+  {data:"2025-09",torneio:"Copa Lusófona de Debates",resultado:"Break",quem:"Dona Retórica Ferreira e Demóstenes Pedrinha",nivel:"Internacional",obs:"Discursou com pedrinhas na boca, como manda a tradição"},
+  {data:"2025-06",torneio:"Torneio Mineiro de Oratória",resultado:"Melhor orador",quem:"Rui Barbosinha",nivel:"Regional",obs:""},
+  {data:"2025-04",torneio:"Copa Sudeste de Debates",resultado:"Vice-campeão",quem:"Mascate Mascarenhas e Benedito, o Leão",nivel:"Regional",obs:""},
+  {data:"2024-10",torneio:"Torneio Gaúcho de Debates",resultado:"Campeão",quem:"Leônidas Contraponto e Tício Ponto-de-Ordem",nivel:"Regional",obs:""},
+  {data:"2024-08",torneio:"Campeonato Brasileiro de Debates",resultado:"Melhor juiz",quem:"Juiz Imparcialino",nivel:"Nacional",obs:"Nenhuma decisão contestada no torneio inteiro"},
+ ],
+ gestao:[
+  {nome:"Cícero Monteiro",cargo:"Presidente",grupo:"Presidência",casa:"F",curso:"Direito",ordem:1},
+  {nome:"Dona Retórica Ferreira",cargo:"Vice-presidente",grupo:"Presidência",casa:"L",curso:"Letras",ordem:2},
+  {nome:"Leônidas Contraponto",cargo:"Diretor de Competições",grupo:"Diretoria",casa:"A",curso:"Relações Internacionais",ordem:1},
+  {nome:"Sofia Sofista",cargo:"Diretora de Formação",grupo:"Diretoria",casa:"M",curso:"Filosofia",ordem:2},
+  {nome:"Pinho, o Ouriço",cargo:"Diretor Financeiro",grupo:"Diretoria",casa:"M",curso:"Ciências Contábeis",ordem:3},
+  {nome:"Giovana Infoslide",cargo:"Diretora de Comunicação",grupo:"Diretoria",casa:"F",curso:"Publicidade",ordem:4},
+  {nome:"Marta Moção",cargo:"Diretora de Extensão",grupo:"Diretoria",casa:"A",curso:"Pedagogia",ordem:5},
+  {nome:"Ademar Adjudicador",cargo:"Diretor de Adjudicação",grupo:"Diretoria",casa:"L",curso:"Ciência Política",ordem:6},
+  {nome:"Almirante Tamandaré Júnior",cargo:"Líder dos Almirantes",grupo:"Lideranças das casas",casa:"A",curso:"Engenharia Naval",ordem:1},
+  {nome:"Tiradentinho",cargo:"Líder dos Alferes",grupo:"Lideranças das casas",casa:"L",curso:"Odontologia",ordem:2},
+  {nome:"Bento Gonçalves Neto",cargo:"Líder dos Farrapos",grupo:"Lideranças das casas",casa:"F",curso:"História",ordem:3},
+  {nome:"Mascate Mascarenhas",cargo:"Líder dos Mascates",grupo:"Lideranças das casas",casa:"M",curso:"Economia",ordem:4},
+ ],
+ formacao:[
+  {titulo:"Modelo de Debates Parlamento Britânico",url:"https://www.youtube.com/watch?v=JKS0as8wfdY",trilha:"Introdução ao BP",autor:"Raphael Dias",idioma:"PT",ordem:1,descricao:"Como funciona o BP: bancadas, ordem das falas e papéis."},
+  {titulo:"Recorded Training: Introduction to British Parliamentary Debating",url:"https://www.youtube.com/watch?v=ir1t9-w-Qu4",trilha:"Introdução ao BP",autor:"",idioma:"EN",ordem:2,descricao:"Visão geral do formato para quem está começando."},
+  {titulo:"Recorded Training: How to Judge British Parliamentary",url:"https://www.youtube.com/watch?v=X9053SBlT8c",trilha:"Adjudicação",autor:"Nicola Brayan",idioma:"EN",ordem:1,descricao:"Seminário sobre como julgar um debate BP."},
+  {titulo:"Recorded Training: Judging British Parliamentary Debating",url:"https://www.youtube.com/watch?v=mmy7bscJA98",trilha:"Adjudicação",autor:"Isaac Zhang",idioma:"EN",ordem:2,descricao:"Como avaliar e comparar as quatro bancadas."},
+  {titulo:"How To Become A Top Ranked Chair In British Parliamentary Debate",url:"https://www.youtube.com/watch?v=rinbzKy4Tgk",trilha:"Adjudicação",autor:"",idioma:"EN",ordem:3,descricao:"Como presidir o painel e chegar ao ranking."},
+  {titulo:"British Parliamentary Adjudication",url:"https://www.youtube.com/watch?v=JobCI3It7k8",trilha:"Adjudicação",autor:"Kiran",idioma:"EN",ordem:4,descricao:"Sessão de adjudicação com um campeão mundial."},
+  {titulo:"Recorded Training: Opening Half Strategy",url:"https://www.youtube.com/watch?v=77GaQE92UTA",trilha:"Primeiras falas",autor:"",idioma:"EN",ordem:1,descricao:"Estratégia para Governo e Oposição de Abertura."},
+  {titulo:"Practice Debate #1: Prime Minister",url:"https://www.youtube.com/watch?v=iIqTshUXwiI",trilha:"Primeiras falas",autor:"",idioma:"EN",ordem:2,descricao:"Exemplo de fala de Primeiro-Ministro."},
+  {titulo:"Recorded Training: Extensions",url:"https://www.youtube.com/watch?v=7ChaNeUq8vg",trilha:"Extensões",autor:"Rob",idioma:"EN",ordem:1,descricao:"O que é uma extensão e como construir uma."},
+  {titulo:"How to Give a Winning Extension",url:"https://www.youtube.com/watch?v=Q3GDpxRnvlA",trilha:"Extensões",autor:"",idioma:"EN",ordem:2,descricao:"Como trazer argumentos novos na metade de fechamento."},
+  {titulo:"Whip Speeches in British Parliamentary Debate (IDAS 2014)",url:"https://www.youtube.com/watch?v=nVqLPoXzcRA",trilha:"Whips",autor:"Alfred Snider",idioma:"EN",ordem:1,descricao:"Como estruturar a última fala de cada lado."},
+  {titulo:"Strategies for Whip Speeches",url:"https://www.youtube.com/watch?v=3FIn_feOmp0",trilha:"Whips",autor:"",idioma:"EN",ordem:2,descricao:"Estratégias para o whip."},
+  {titulo:"Advanced BP Introduction & Strategy (MAD Training 2020)",url:"https://www.youtube.com/watch?v=bO1HgXFjwOo",trilha:"Estratégia e preparação",autor:"Andrew Moore",idioma:"EN",ordem:1,descricao:"Estratégia de BP para quem já debate."},
+  {titulo:"MAD Training 2018: Developmental Economics",url:"https://www.youtube.com/watch?v=BWNJ7csuRGI",trilha:"Economia",autor:"Monash Association of Debaters",idioma:"EN",ordem:1,descricao:"Economia do desenvolvimento para moções."},
+  {titulo:"International Institutions (WTO, IMF, World Bank and Regional Trading Blocs)",url:"https://www.youtube.com/watch?v=z4ZEz-LJ8OY",trilha:"Economia",autor:"Gemma",idioma:"EN",ordem:2,descricao:"OMC, FMI, Banco Mundial e blocos comerciais."},
+  {titulo:"Recorded Training: International Relations",url:"https://www.youtube.com/watch?v=4X1t3EtTR3k",trilha:"Relações Internacionais",autor:"Owen",idioma:"EN",ordem:1,descricao:"O básico para debates de RI."},
+  {titulo:"Nuance in debates (with a focus on IR)",url:"https://www.youtube.com/watch?v=Fb5z4cV8AC8",trilha:"Relações Internacionais",autor:"University of Warsaw",idioma:"EN",ordem:2,descricao:"Argumentos mais nuançados em moções de RI."},
+  {titulo:"WUDC 2024 (Vietnã): Grande Final Open",url:"https://www.youtube.com/watch?v=oy_zE6G7Qzs",trilha:"Finais para assistir",autor:"",idioma:"EN",ordem:1,descricao:"Moção: Esta Casa se opõe à norma de preferir o natural ao artificial."},
+  {titulo:"WUDC 2022 (Belgrado): Grande Final Open",url:"https://www.youtube.com/watch?v=j0Y4Yi6YQsk",trilha:"Finais para assistir",autor:"",idioma:"EN",ordem:2,descricao:"Moção: Esta Casa apoia a redução da dependência global do dólar."},
+ ]
+};
+
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
+const houseBy=k=>HOUSES.find(h=>h.k===k);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+/* ---------- navegação por âncora ---------- */
+const VIEWS=['inicio','sobre','casas','conquistas','gestao','formacao','debatekeeper','psel','materiais','artigos','contato'];
+function route(){const h=(location.hash||'#inicio').slice(1);const v=VIEWS.includes(h)?h:'inicio';
+  $$('[data-view]').forEach(s=>s.hidden=s.id!=='v-'+v);
+  $$('nav.main a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));
+  $('#nav').classList.remove('open');$('#menu-btn').setAttribute('aria-expanded','false');window.scrollTo(0,0);}
+window.addEventListener('hashchange',route);
+$('#menu-btn').addEventListener('click',()=>{const o=$('#nav').classList.toggle('open');$('#menu-btn').setAttribute('aria-expanded',String(o));});
+
+/* ---------- casas ---------- */
+$('#home-houses').innerHTML=HOUSES.map(h=>`<div class="card house" style="--hc:${h.color}"><span class="tag">${esc(h.animal)}</span><h3 style="margin-top:10px">${esc(h.name)}</h3>${h.motto?`<div class="motto">${esc(h.motto)}</div>`:'<div class="motto">&nbsp;</div>'}<p class="muted small" style="margin:0">${esc(h.axes)}</p></div>`).join('');
+$('#houses-full').innerHTML=HOUSES.map(h=>`<article class="house-full" style="--hc:${h.color}"><div class="eyebrow" style="color:${h.color}">${esc(h.axis)}</div><h2>${esc(h.name)}</h2><dl><dt>Mascote</dt><dd>${esc(h.mascote)}</dd>${h.motto?`<dt>Lema</dt><dd><i>${esc(h.motto)}</i> · "${esc(h.mottoPt)}"</dd>`:''}<dt>Cores</dt><dd>${esc(h.cores)}</dd><dt>Personalidades nacionais</dt><dd>${esc(h.nac)}</dd><dt>Personalidades internacionais</dt><dd>${esc(h.int)}</dd>${h.ig?`<dt>Instagram</dt><dd><a href="https://www.instagram.com/${esc(h.ig)}/">@${esc(h.ig)}</a></dd>`:''}</dl>${h.text.map(t=>`<p class="muted">${esc(t)}</p>`).join('')}</article>`).join('');
+
+/* ---------- materiais ---------- */
+$('#mat-list').innerHTML=MATERIAIS.map(m=>`<a class="mat" href="${esc(safeUrl(m.link))}"><span class="type">${esc(m.tipo)}</span><span><b>${esc(m.titulo)}</b><span class="d">${esc(m.descricao)}</span><br><span class="tag" style="margin-top:6px">${esc(m.nivel)}</span></span></a>`).join('');
+
+/* ---------- contato ---------- */
+$('#mail-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#mail').textContent);$('#mail-msg').textContent='E-mail copiado.';}catch(e){const r=document.createRange();r.selectNodeContents($('#mail'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#mail-msg').textContent='Selecionado: use Ctrl+C.';}});
+
+/* =========================================================
+   Listas editáveis: conquistas, gestão, formação
+   ========================================================= */
+const RESULTADOS=['Campeão','Vice-campeão','Semifinal','Quartas de final','Octavas de final','Break','Melhor orador','Top 10 oradores','Melhor juiz','Juiz de final','Outro'];
+const NIVEIS=['Interno','Regional','Nacional','Internacional'];
+const TRILHAS=['Introdução ao BP','Adjudicação','Primeiras falas','Segundas falas','Extensões','Whips','Estratégia e preparação','Oratória','Economia','Relações Internacionais','Política','Filosofia e Ética','Direito','Finais para assistir'];
+const GRUPOS=['Presidência','Diretoria','Lideranças das casas','Coordenação'];
+const SCHEMA={
+ conquistas:{fields:[
+  {k:'torneio',label:'Campeonato',type:'text',req:true,wide:true},
+  {k:'data',label:'Mês',type:'month',req:true},
+  {k:'resultado',label:'Resultado',type:'select',options:RESULTADOS,req:true},
+  {k:'nivel',label:'Nível',type:'select',options:NIVEIS},
+  {k:'quem',label:'Quem (separe por vírgula)',type:'text',req:true,wide:true},
+  {k:'obs',label:'Observação (opcional)',type:'text',wide:true}]},
+ gestao:{fields:[
+  {k:'nome',label:'Nome',type:'text',req:true},
+  {k:'cargo',label:'Cargo',type:'text',req:true},
+  {k:'grupo',label:'Grupo',type:'select',options:GRUPOS,req:true},
+  {k:'casa',label:'Casa',type:'select',options:['','A','L','F','M'],labels:['—','Almirantes','Alferes','Farrapos','Mascates']},
+  {k:'curso',label:'Curso',type:'text'},
+  {k:'instagram',label:'Instagram (sem @)',type:'text'},
+  {k:'ordem',label:'Ordem',type:'number'},
+  {k:'foto',label:'Foto',type:'photo',wide:true}]},
+ formacao:{fields:[
+  {k:'titulo',label:'Título do vídeo',type:'text',req:true,wide:true},
+  {k:'url',label:'Link (YouTube, Drive…)',type:'url',req:true,wide:true},
+  {k:'trilha',label:'Trilha',type:'select',options:TRILHAS,req:true},
+  {k:'ordem',label:'Ordem na trilha',type:'number'},
+  {k:'autor',label:'Quem dá a aula',type:'text'},
+  {k:'duracao',label:'Duração',type:'text'},
+  {k:'descricao',label:'Descrição (opcional)',type:'text',wide:true}]}
+};
+const STORE={conquistas:{rows:[],loaded:false,err:''},gestao:{rows:[],loaded:false,err:''},formacao:{rows:[],loaded:false,err:''}};
+let DB=null, ASSETS=null, CAN_WRITE=false, LIVE=false;
+const EDIT={conquistas:null,gestao:null,formacao:null}; // id em edição, 'new' ou null
+const CONFIRM={};
+
+function fieldHTML(col,f,val){
+  const id=`f-${col}-${f.k}`, v=val==null?'':val, req=f.req?' required':'';
+  if(f.type==='select')return `<label for="${id}" class="${f.wide?'wide':''}">${esc(f.label)}<select id="${id}" name="${f.k}"${req}>${f.options.map((o,i)=>`<option value="${esc(o)}"${String(o)===String(v)?' selected':''}>${esc(f.labels?f.labels[i]:o)}</option>`).join('')}</select></label>`;
+  if(f.type==='photo')return `<label for="${id}" class="wide">${esc(f.label)}<input type="file" id="${id}" accept="image/png,image/jpeg,image/webp"${ASSETS?'':' disabled'}><span class="note">${ASSETS?(v?'Já tem foto; envie outra para trocar.':'JPG ou PNG, quadrada de preferência.'):'Só quem é editor do site pode enviar fotos.'}</span><input type="hidden" name="foto" value="${esc(v)}"></label>`;
+  return `<label for="${id}" class="${f.wide?'wide':''}">${esc(f.label)}<input id="${id}" name="${f.k}" type="${f.type==='month'?'month':f.type==='number'?'number':f.type==='url'?'url':'text'}" value="${esc(v)}"${req}></label>`;
+}
+function renderForm(col){
+  const box=$(`#${col==='conquistas'?'ach':col==='gestao'?'team':'pl'}-form`);const ed=EDIT[col];
+  if(!ed){box.innerHTML='';return;}
+  const row=ed==='new'?{}:(STORE[col].rows.find(r=>r.id===ed)||{});
+  box.innerHTML=`<form class="form" id="form-${col}"><div class="fields">${SCHEMA[col].fields.map(f=>fieldHTML(col,f,row[f.k])).join('')}</div><div class="row" style="margin-top:16px"><button class="btn solid" type="submit">Salvar</button><button class="btn" type="button" data-cancel>Cancelar</button><span class="note" data-msg role="status"></span></div></form>`;
+  const form=box.querySelector('form');
+  form.querySelector('[data-cancel]').onclick=()=>{EDIT[col]=null;renderForm(col);};
+  form.onsubmit=async e=>{e.preventDefault();const msg=form.querySelector('[data-msg]');const data={};
+    SCHEMA[col].fields.forEach(f=>{if(f.type==='photo')return;const el=form.elements[f.k];let v=el?el.value.trim():'';if(f.type==='number')v=v===''?null:+v;data[f.k]=v;});
+    if(data.url&&!safeUrl(data.url)){msg.textContent='O link precisa começar com https://';return;}
+    data.foto=form.elements.foto?form.elements.foto.value:(row.foto||'');
+    const file=form.querySelector('input[type=file]');
+    try{
+      if(file&&file.files&&file.files[0]&&ASSETS){msg.textContent='Enviando foto…';const up=await ASSETS.upload(file.files[0]);data.foto=up.id;}
+      msg.textContent='Salvando…';
+      const id=ed==='new'?uid():ed;
+      data.atualizadoEm=new Date().toISOString();
+      await DB.collection(col).doc(id).set(data);
+      EDIT[col]=null;renderForm(col);
+    }catch(err){
+      if(err&&err.code==='invalid_argument'){CAN_WRITE=false;applyWrite();msg.textContent='Você não tem permissão para editar esta lista.';}
+      else if(err&&err.code==='quota_exceeded'){msg.textContent='O banco do site está cheio. Apague itens antigos e tente de novo.';}
+      else if(err&&(err.code==='too_large'||err.code==='unsupported_type')){msg.textContent='Foto grande demais ou formato não aceito. Use JPG ou PNG com menos de 20 MB.';}
+      else msg.textContent='Não foi possível salvar agora. Tente de novo em alguns segundos.';
+    }};
+  form.querySelector('input,select').focus();
+}
+function rowActions(col,r){
+  if(!CAN_WRITE)return '';
+  if(CONFIRM[col]===r.id)return `<span class="confirm">Apagar? <button class="btn sm solid" type="button" data-del="${esc(r.id)}" data-col="${col}">Sim</button><button class="btn sm" type="button" data-nodel data-col="${col}">Não</button></span>`;
+  return `<span class="mini"><button class="btn sm" type="button" data-edit="${esc(r.id)}" data-col="${col}">Editar</button><button class="btn sm" type="button" data-ask="${esc(r.id)}" data-col="${col}">Apagar</button></span>`;
+}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!b.dataset.col)return;const col=b.dataset.col;
+  if(b.dataset.edit){EDIT[col]=b.dataset.edit;renderForm(col);$(`#form-${col}`).scrollIntoView({behavior:'smooth',block:'center'});}
+  else if(b.dataset.ask){CONFIRM[col]=b.dataset.ask;renderCol(col);}
+  else if(b.dataset.nodel!==undefined){CONFIRM[col]=null;renderCol(col);}
+  else if(b.dataset.del){const id=b.dataset.del;CONFIRM[col]=null;try{await DB.collection(col).doc(id).delete();}catch(err){$(`#${col==='conquistas'?'ach':col==='gestao'?'team':'pl'}-status`).textContent='Não foi possível apagar agora.';}}
+});
+
+/* ---------- Conquistas ---------- */
+let achFilter='Todos';
+const medal=r=>r==='Campeão'||r==='Melhor orador'||r==='Melhor juiz'?'gold':r==='Vice-campeão'?'silver':'';
+const fmtMonth=d=>{const m=/^(\d{4})-(\d{2})/.exec(d||'');if(!m)return '';return ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+m[2]-1]+' '+m[1];};
+function achItem(r){return `<article class="ach"><div class="res ${medal(r.resultado)}">${esc(r.resultado)}</div><div><h3>${esc(r.torneio)}</h3><div class="who">${esc(r.quem)}</div><div class="meta">${esc(fmtMonth(r.data))}${r.nivel?' · '+esc(r.nivel):''}${r.obs?' · '+esc(r.obs):''}</div></div><div>${rowActions('conquistas',r)}</div></article>`;}
+function renderAch(){
+  const S=STORE.conquistas, rows=S.rows.slice().sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));
+  const count=f=>rows.filter(f).length;
+  $('#ach-stats').innerHTML=[['Títulos',count(r=>r.resultado==='Campeão')],['Finais',count(r=>r.resultado==='Campeão'||r.resultado==='Vice-campeão')],['Prêmios individuais',count(r=>/orador|juiz/i.test(r.resultado||''))],['Internacionais',count(r=>r.nivel==='Internacional')]].map(([l,n])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+  const years=[...new Set(rows.map(r=>String(r.data||'').slice(0,4)).filter(Boolean))];
+  $('#ach-filters').innerHTML=['Todos',...NIVEIS.filter(n=>rows.some(r=>r.nivel===n))].map(n=>`<button class="chip" type="button" data-achf="${esc(n)}" aria-pressed="${n===achFilter}">${esc(n)}</button>`).join('');
+  const list=rows.filter(r=>achFilter==='Todos'||r.nivel===achFilter);
+  if(!list.length){$('#ach-list').innerHTML=`<div class="empty">${S.loaded||!LIVE?(CAN_WRITE?'Nenhuma conquista registrada ainda. Use "Adicionar conquista" a cada campeonato: campeonato, mês, resultado e quem.':'As conquistas do Senatus aparecem aqui assim que a gestão registrar a primeira.'):'Carregando conquistas…'}</div>`;}
+  else{let html='',y='';list.forEach(r=>{const yy=String(r.data||'').slice(0,4)||'Sem data';if(yy!==y){html+=`<div class="year">${esc(yy)}</div>`;y=yy;}html+=achItem(r);});$('#ach-list').innerHTML=html;}
+  $('#home-ach').innerHTML=rows.length?rows.slice(0,3).map(achItem).join(''):'<div class="empty">As conquistas registradas pelos membros aparecem aqui.</div>';
+  $('#home-ach').querySelectorAll('.mini,.confirm').forEach(n=>n.remove());
+  $('#ach-status').textContent=S.err;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-achf]');if(b){achFilter=b.dataset.achf;renderAch();}});
+
+/* ---------- Gestão ---------- */
+function photoSrc(id){if(!id)return '';if(/^[0-9a-f]{32}$/i.test(id))return '/_blob/'+id;return safeUrl(id);}
+function renderTeam(){
+  const S=STORE.gestao, rows=S.rows.slice().sort((a,b)=>(a.ordem??99)-(b.ordem??99)||String(a.nome).localeCompare(String(b.nome)));
+  if(!rows.length){$('#team-list').innerHTML=`<div class="empty">${S.loaded||!LIVE?(CAN_WRITE?'Nenhum integrante cadastrado. Comece pela presidência: nome, cargo, grupo e uma foto.':'A gestão atual aparece aqui em breve.'):'Carregando gestão…'}</div>`;$('#team-status').textContent=S.err;return;}
+  const groups=GRUPOS.concat([...new Set(rows.map(r=>r.grupo).filter(g=>!GRUPOS.includes(g)))]);
+  $('#team-list').innerHTML=groups.map(g=>{const rs=rows.filter(r=>(r.grupo||'Diretoria')===g);if(!rs.length)return '';
+    return `<div class="group-title">${esc(g)}</div><div class="people">${rs.map(r=>{const h=houseBy(r.casa);const src=photoSrc(r.foto);const ini=String(r.nome||'?').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+      return `<div class="person" style="--hc:${h?h.color:'var(--red)'}"><div class="avatar">${src?`<img src="${esc(src)}" alt="Foto de ${esc(r.nome)}" onerror="this.remove()">`:''}<span>${esc(ini)}</span></div><b>${esc(r.nome)}</b><div class="role">${esc(r.cargo)}</div><div class="extra">${[r.curso,h?h.name:''].filter(Boolean).map(esc).join(' · ')}</div>${r.instagram?`<div class="extra"><a href="https://www.instagram.com/${encodeURIComponent(String(r.instagram).replace(/^@/,''))}/">@${esc(String(r.instagram).replace(/^@/,''))}</a></div>`:''}${rowActions('gestao',r)}</div>`;}).join('')}</div>`;}).join('');
+  $('#team-status').textContent=S.err;
+}
+
+/* ---------- Formação ---------- */
+let plFilter='Todas';
+function ytId(u){const m=/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{11})/.exec(String(u||''));return m?m[1]:'';}
+function host(u){try{const h=new URL(u).hostname.replace(/^www\./,'');return /youtu/.test(h)?'YouTube':/drive\.google/.test(h)?'Google Drive':h;}catch(e){return '';}}
+function renderPl(){
+  const S=STORE.formacao, rows=S.rows.slice();
+  const trilhas=TRILHAS.filter(t=>rows.some(r=>r.trilha===t)).concat([...new Set(rows.map(r=>r.trilha).filter(t=>t&&!TRILHAS.includes(t)))]);
+  $('#pl-filters').innerHTML=['Todas',...trilhas].map(t=>`<button class="chip" type="button" data-plf="${esc(t)}" aria-pressed="${t===plFilter}">${esc(t)}</button>`).join('');
+  $('#pl-count').textContent=rows.length?`${rows.length} vídeo${rows.length>1?'s':''} em ${trilhas.length} trilha${trilhas.length>1?'s':''}`:'';
+  if(!rows.length){$('#pl-list').innerHTML=`<div class="empty">${S.loaded||!LIVE?(CAN_WRITE?'Nenhum vídeo ainda. Adicione o link, escolha a trilha (Adjudicação, Primeiras falas, Economia…) e a ordem.':'As trilhas de formação aparecem aqui em breve.'):'Carregando playlist…'}<br><span class="note">Trilhas previstas: ${TRILHAS.map(esc).join(' · ')}</span></div>`;$('#pl-status').textContent=S.err;return;}
+  const show=plFilter==='Todas'?trilhas:[plFilter];
+  $('#pl-list').innerHTML=show.map(t=>{const rs=rows.filter(r=>r.trilha===t).sort((a,b)=>(a.ordem??99)-(b.ordem??99));if(!rs.length)return '';
+    return `<div class="group-title">${esc(t)}</div><div class="pl">${rs.map((r,i)=>{const u=safeUrl(r.url);const yt=ytId(u);return `<div class="vid${yt?' has-thumb':''}"><div class="n">${i+1}</div>${yt?`<a class="thumb" href="${esc(u)}" data-yt="${esc(yt)}" data-title="${esc(r.titulo)}" aria-label="Assistir: ${esc(r.titulo)}"><img src="https://i.ytimg.com/vi/${esc(yt)}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span>▶</span></a>`:''}<div><b>${esc(r.titulo)}</b><div class="meta">${[r.autor,r.idioma==='PT'?'Em português':r.idioma==='EN'?'Em inglês':'',host(u)].filter(Boolean).map(esc).join(' · ')}</div>${r.descricao?`<div class="meta">${esc(r.descricao)}</div>`:''}</div><div class="act row">${u?`<a class="play" href="${esc(u)}"${yt?` data-yt="${esc(yt)}" data-title="${esc(r.titulo)}"`:''}>▶ Assistir</a>`:''}${rowActions('formacao',r)}</div></div>`;}).join('')}</div>`;}).join('');
+  $('#pl-status').textContent=S.err;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-plf]');if(b){plFilter=b.dataset.plf;renderPl();}});
+
+function renderCol(c){if(c==='conquistas')renderAch();else if(c==='gestao')renderTeam();else renderPl();}
+function renderAll(){renderAch();renderTeam();renderPl();}
+function applyWrite(){renderAll();}
+
+
+/* ---------- dados (mock) ---------- */
+['conquistas','gestao','formacao'].forEach(c=>{STORE[c].rows=LOCAL[c].map((r,i)=>Object.assign({id:'mock'+i},r));STORE[c].loaded=true;});
+renderAll();
+
+/* =========================================================
+   DEBATEKEEPER
+   ========================================================= */
+const SPEECHES=[
+ {pos:'Primeiro-Ministro',bench:0},{pos:'Líder da Oposição',bench:1},
+ {pos:'Vice-Primeiro-Ministro',bench:0},{pos:'Vice-Líder da Oposição',bench:1},
+ {pos:'Membro do Governo',bench:2},{pos:'Membro da Oposição',bench:3},
+ {pos:'Whip do Governo',bench:2},{pos:'Whip da Oposição',bench:3}];
+const BENCHES=['Governo de Abertura','Oposição de Abertura','Governo de Fechamento','Oposição de Fechamento'];
+const BENCH_SHORT=['1º Gov','1ª Op','2º Gov','2ª Op'];
+const DK={mode:'round',len:7,i:0,t:0,running:false,last:0,sound:true,pois:Array(8).fill(0),times:Array(8).fill(null),teams:['','','',''],names:Array(8).fill(''),prepLeft:900,lock:null,ctx:null};
+try{const s=JSON.parse(localStorage.getItem('senatus-dk')||'null');if(s){DK.teams=s.teams||DK.teams;DK.names=s.names||DK.names;DK.len=s.len||7;DK.sound=s.sound!==false;}}catch(e){}
+const saveDK=()=>{try{localStorage.setItem('senatus-dk',JSON.stringify({teams:DK.teams,names:DK.names,len:DK.len,sound:DK.sound}));}catch(e){}};
+const L=()=>DK.len*60, PROT=60, GRACE=15;
+const fmt=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+function bell(n){if(!DK.sound)return;try{DK.ctx=DK.ctx||new(window.AudioContext||window.webkitAudioContext)();const c=DK.ctx;for(let k=0;k<n;k++){const o=c.createOscillator(),g=c.createGain(),s=c.currentTime+k*.32;o.type='sine';o.frequency.value=1046;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.45,s+.01);g.gain.exponentialRampToValueAtTime(.001,s+.28);o.connect(g).connect(c.destination);o.start(s);o.stop(s+.3);}}catch(e){}}
+function phase(t){if(DK.mode==='prep')return DK.prepLeft<=60?'closing':'protected';const len=L();if(t<PROT)return 'protected';if(t<len-PROT)return 'poi';if(t<len)return 'closing';if(t<len+GRACE)return 'grace';return 'over';}
+const PHASE_TXT={protected:'Tempo protegido',poi:'POIs liberados',closing:'Tempo protegido · encerre',grace:'Tempo esgotado · tolerância de 15 s',over:'Encerre o discurso!'};
+function crossed(a,b,x){return a<x&&b>=x;}
+function tick(){if(!DK.running)return;const now=performance.now();const dt=(now-DK.last)/1000;DK.last=now;
+  if(DK.mode==='prep'){const a=DK.prepLeft;DK.prepLeft=Math.max(0,a-dt);if(crossed(-a,-DK.prepLeft,-60))bell(1);if(DK.prepLeft===0){bell(3);stopDK();}}
+  else{const a=DK.t,b=a+dt,len=L();DK.t=b;if(crossed(a,b,PROT)||crossed(a,b,len-PROT))bell(1);if(crossed(a,b,len))bell(2);if(crossed(a,b,len+GRACE))bell(3);DK.times[DK.i]=DK.t;}
+  renderDK();}
+let dkTimer=null;
+async function startDK(){if(DK.running)return;if(DK.mode==='prep'&&DK.prepLeft===0)DK.prepLeft=900;DK.running=true;DK.last=performance.now();dkTimer=setInterval(tick,200);try{DK.ctx=DK.ctx||new(window.AudioContext||window.webkitAudioContext)();if(DK.ctx.state==='suspended')DK.ctx.resume();}catch(e){}
+  try{DK.lock=await navigator.wakeLock.request('screen');}catch(e){} renderDK();}
+function stopDK(){DK.running=false;clearInterval(dkTimer);try{DK.lock&&DK.lock.release();}catch(e){}DK.lock=null;renderDK();}
+function go(i){stopDK();if(DK.mode!=='round'){setMode('round');}DK.i=Math.max(0,Math.min(7,i));DK.t=DK.times[DK.i]||0;renderDK();}
+function setMode(m){stopDK();DK.mode=m;$$('#dk [data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));renderDK();}
+function marksDK(){const len=L(),tot=len+GRACE+15;
+  const segs=[[PROT,'#8A8076'],[len-2*PROT,'#3F9E6B'],[PROT,'#C9A04E'],[GRACE,'#D4554B'],[15,'#8F2A24']];
+  $('#dk-track').innerHTML=segs.map(([w,c])=>`<i style="width:${w/tot*100}%;background:${c};opacity:.55"></i>`).join('')+'<span class="cursor" id="dk-cursor"></span>';
+  $('#dk-marks').innerHTML=[0,PROT,len-PROT,len,len+GRACE].map((v,k)=>`<span style="left:${v/tot*100}%;${k===4?'transform:translateX(-30%)':''}">${fmt(v).replace(/^0/,'')}</span>`).join('');}
+function renderDK(){
+  const dk=$('#dk'),round=DK.mode==='round',s=SPEECHES[DK.i];
+  dk.dataset.phase=round?phase(DK.t):phase(0);
+  $('#dk-clock').textContent=round?fmt(DK.t):fmt(Math.ceil(DK.prepLeft));
+  $('#dk-state').textContent=round?PHASE_TXT[phase(DK.t)]:(DK.prepLeft===0?'Fim da preparação! Às salas.':DK.prepLeft<=60?'Último minuto de preparação':'Tempo de preparação');
+  $('#dk-pos').textContent=round?`${DK.i+1}ª fala · ${BENCHES[s.bench]}`:'Preparação';
+  $('#dk-name').textContent=round?(DK.names[DK.i]||s.pos):'15 minutos';
+  $('#dk-team').textContent=round?[DK.names[DK.i]?s.pos:'',DK.teams[s.bench]].filter(Boolean).join(' · '):'';
+  const tot=L()+GRACE+15;const cur=$('#dk-cursor');if(cur)cur.style.left=round?Math.min(100,DK.t/tot*100)+'%':Math.min(100,(900-DK.prepLeft)/900*100)+'%';
+  $('#dk-start').textContent=DK.running?'Pausar':(round&&DK.t>0)||(!round&&DK.prepLeft<900&&DK.prepLeft>0)?'Continuar':'Iniciar';
+  $('#dk-poin').textContent=DK.pois[DK.i];$('#dk-poi').disabled=!round;$('#dk-prev').disabled=!round||DK.i===0;$('#dk-next').disabled=!round||DK.i===7;
+  $('#dk-sound').textContent=DK.sound?'Som ligado':'Som desligado';$('#dk-sound').setAttribute('aria-pressed',String(DK.sound));
+  $$('#dk [data-len]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.len===DK.len)));
+  $('#dk-order').innerHTML=SPEECHES.map((sp,k)=>{const t=DK.times[k];return `<button type="button" data-go="${k}" aria-current="${round&&k===DK.i}"><small>${k+1} · ${BENCH_SHORT[sp.bench]}</small>${esc(DK.names[k]||sp.pos)}<br><span class="t ${t!=null&&t>L()+GRACE?'over':''}">${t!=null?fmt(t):'—'}</span></button>`;}).join('');
+  $('#dk-log').innerHTML=SPEECHES.map((sp,k)=>{const t=DK.times[k];const st=t==null?'—':t<L()-30?'Curta':t<=L()+GRACE?'No tempo':'Excedeu';return `<tr><td>${k+1}</td><td>${esc(sp.pos)} <span class="note">(${BENCH_SHORT[sp.bench]}${DK.teams[sp.bench]?' · '+esc(DK.teams[sp.bench]):''})</span></td><td>${esc(DK.names[k]||'—')}</td><td>${t!=null?fmt(t):'—'}</td><td style="color:${st==='Excedeu'?'var(--bad)':st==='No tempo'?'var(--ok)':'inherit'}">${st}</td><td>${DK.pois[k]}</td></tr>`;}).join('');
+}
+function renderTeams(){$('#dk-teams').innerHTML=BENCHES.map((b,k)=>`<div><label class="note" for="tm-${k}" style="font-weight:600">${esc(b)}</label><input id="tm-${k}" data-team="${k}" value="${esc(DK.teams[k])}" placeholder="Dupla"><div class="grid" style="gap:6px;margin-top:6px">${SPEECHES.map((s,i)=>s.bench===k?`<input id="sp-${i}" data-speaker="${i}" value="${esc(DK.names[i])}" placeholder="${esc(s.pos)}" aria-label="${esc(s.pos)}">`:'').join('')}</div></div>`).join('');}
+$('#dk-teams').addEventListener('input',e=>{const t=e.target;if(t.dataset.team!=null)DK.teams[+t.dataset.team]=t.value;if(t.dataset.speaker!=null)DK.names[+t.dataset.speaker]=t.value;saveDK();renderDK();});
+$('#dk-start').onclick=()=>DK.running?stopDK():startDK();
+$('#dk-next').onclick=()=>go(DK.i+1);$('#dk-prev').onclick=()=>go(DK.i-1);
+$('#dk-reset').onclick=()=>{stopDK();if(DK.mode==='prep')DK.prepLeft=900;else{DK.t=0;DK.times[DK.i]=null;DK.pois[DK.i]=0;}renderDK();};
+$('#dk-poi').onclick=()=>{DK.pois[DK.i]++;renderDK();};
+/* Correção de tempo: ±10 s ou digitar o valor. Não toca sinais ao pular um marco. */
+function setClock(sec){sec=Math.max(0,Math.round(sec));
+  if(DK.mode==='prep')DK.prepLeft=Math.min(sec,5999);else{DK.t=Math.min(sec,5999);DK.times[DK.i]=DK.t;}
+  DK.last=performance.now();renderDK();}
+const shownSec=()=>DK.mode==='prep'?Math.ceil(DK.prepLeft):Math.floor(DK.t);
+$('#dk-minus').onclick=()=>setClock(shownSec()-10);
+$('#dk-plus').onclick=()=>setClock(shownSec()+10);
+function parseClock(v){v=String(v).trim().replace(',',':').replace('.',':');let m=/^(\d{1,2}):(\d{1,2})$/.exec(v);if(m&&+m[2]<60)return +m[1]*60+ +m[2];m=/^(\d{1,4})$/.exec(v);if(m){const n=+m[1];return n>=100?Math.floor(n/100)*60+n%100:n;}return null;}
+function editClock(){if($('#dk-edit'))return;const was=DK.running;stopDK();const clock=$('#dk-clock');
+  const inp=document.createElement('input');inp.id='dk-edit';inp.className='clock-edit';inp.value=fmt(shownSec());inp.setAttribute('aria-label','Tempo (minutos:segundos)');inp.inputMode='numeric';
+  clock.hidden=true;clock.after(inp);inp.focus();inp.select();$('#dk-hint').textContent='Digite mm:ss e Enter para confirmar; Esc cancela.';
+  let done=false;const finish=ok=>{if(done)return;done=true;const v=parseClock(inp.value);inp.remove();clock.hidden=false;$('#dk-hint').textContent='Clique no relógio para digitar o tempo exato.';
+    if(ok&&v!=null)setClock(v);else renderDK();if(was&&ok)startDK();};
+  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')finish(true);if(e.key==='Escape')finish(false);});
+  inp.addEventListener('blur',()=>finish(true));}
+$('#dk-clock').addEventListener('click',editClock);
+$('#dk-sound').onclick=()=>{DK.sound=!DK.sound;saveDK();renderDK();};
+/* Tela cheia: o relógio vira uma camada que ocupa a janela (funciona em qualquer navegador);
+   quando o navegador permite, também esconde as barras dele. Esc ou o botão saem. */
+function setFull(on){$('#dk').classList.toggle('fs',on);document.body.classList.toggle('dk-open',on);$('#dk-full').textContent=on?'Sair da tela cheia':'Tela cheia';
+  const el=document.documentElement;
+  try{if(on&&!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen().catch(()=>{});
+      else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});}catch(e){}}
+$('#dk-full').onclick=()=>setFull(!$('#dk').classList.contains('fs'));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('#dk').classList.contains('fs'))setFull(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dk').classList.contains('fs'))setFull(false);});
+$('#dk-clear').onclick=()=>{stopDK();DK.i=0;DK.t=0;DK.times=Array(8).fill(null);DK.pois=Array(8).fill(0);renderDK();};
+$$('#dk [data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+$$('#dk [data-len]').forEach(b=>b.onclick=()=>{DK.len=+b.dataset.len;saveDK();marksDK();renderDK();});
+$('#dk-order').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go);});
+document.addEventListener('keydown',e=>{if($('#v-debatekeeper').hidden)return;if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(e.code==='Space'){e.preventDefault();DK.running?stopDK():startDK();}
+  else if(e.key==='ArrowRight'&&DK.mode==='round')go(DK.i+1);
+  else if(e.key==='ArrowLeft'&&DK.mode==='round')go(DK.i-1);
+  else if((e.key==='p'||e.key==='P')&&DK.mode==='round'){DK.pois[DK.i]++;renderDK();}
+  else if(e.key==='r'||e.key==='R')$('#dk-reset').click();
+  else if(e.key==='f'||e.key==='F')$('#dk-full').click();
+  else if(e.key==='-'||e.key==='_')$('#dk-minus').click();
+  else if(e.key==='+'||e.key==='=')$('#dk-plus').click();
+  else if(e.key==='e'||e.key==='E'){e.preventDefault();editClock();}});
+marksDK();renderTeams();renderDK();
+
+/* ---------- sorteio de posições ---------- */
+let lastDraw=null;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+$('#draw-go').onclick=()=>{const names=$('#draw-in').value.split(/\n/).map(s=>s.trim()).filter(Boolean);const out=$('#draw-out');
+  if(names.length===4){const t=shuffle(names.slice());lastDraw={teams:t,names:null};}
+  else if(names.length===8){const p=shuffle(names.slice());lastDraw={teams:[0,1,2,3].map(k=>p[2*k]+' e '+p[2*k+1]),names:null,pairs:[0,1,2,3].map(k=>[p[2*k],p[2*k+1]])};}
+  else{out.innerHTML=`<p class="note" style="grid-column:1/-1">Escreva 4 duplas ou 8 nomes, um por linha. Agora há ${names.length}.</p>`;$('#draw-use').disabled=true;return;}
+  out.innerHTML=lastDraw.teams.map((t,k)=>`<div><b>${BENCH_SHORT[k]}</b>${esc(t)}</div>`).join('');$('#draw-use').disabled=false;};
+$('#draw-use').onclick=()=>{if(!lastDraw)return;DK.teams=lastDraw.teams.slice();
+  if(lastDraw.pairs){SPEECHES.forEach((s,i)=>{const first=SPEECHES.findIndex(x=>x.bench===s.bench)===i;DK.names[i]=lastDraw.pairs[s.bench][first?0:1];});}
+  saveDK();renderTeams();renderDK();$('#dk').scrollIntoView({behavior:'smooth'});};
+
+/* ---------- sorteio de moção ---------- */
+let moTema='Todos',moHist=[];
+$('#mo-filters').innerHTML=['Todos',...new Set(MOCOES.map(m=>m.tema))].map(t=>`<button class="chip" type="button" data-mot="${esc(t)}" aria-pressed="${t==='Todos'}">${esc(t)}</button>`).join('');
+$('#mo-filters').addEventListener('click',e=>{const b=e.target.closest('[data-mot]');if(!b)return;moTema=b.dataset.mot;$$('#mo-filters .chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+$('#mo-go').onclick=()=>{let pool=MOCOES.filter(m=>moTema==='Todos'||m.tema===moTema);const fresh=pool.filter(m=>!moHist.includes(m));if(fresh.length)pool=fresh;else moHist=[];
+  const m=pool[Math.floor(Math.random()*pool.length)];moHist.push(m);$('#mo-text').textContent=m.texto;const info=$('#mo-info');info.hidden=!m.info;info.textContent=m.info?'Infoslide: '+m.info:'';};
+$('#mo-prep').onclick=()=>{setMode('prep');DK.prepLeft=900;startDK();$('#dk').scrollIntoView({behavior:'smooth'});};
+
+/* ---------- player de vídeo embutido ----------
+   Fora do Claude (Odoo, arquivo local hospedado) o vídeo abre num player dentro do site.
+   Dentro do Claude, vídeos de outros sites não podem ser embutidos: o link abre o YouTube. */
+const CAN_EMBED=!(window.claude&&typeof window.claude.use==='function');
+let lastFocus=null;
+function openPlayer(id,title){lastFocus=document.activeElement;$('#player-title').textContent=title||'Vídeo';$('#player-yt').href='https://www.youtube.com/watch?v='+id;
+  $('#player-frame').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  $('#player').hidden=false;document.body.style.overflow='hidden';$('#player-close').focus();}
+function closePlayer(){$('#player').hidden=true;$('#player-frame').innerHTML='';document.body.style.overflow='';if(lastFocus)lastFocus.focus();}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-yt]');if(!a||!CAN_EMBED)return;e.preventDefault();openPlayer(a.dataset.yt,a.dataset.title);});
+$('#player-close').addEventListener('click',closePlayer);
+$('#player').addEventListener('click',e=>{if(e.target.id==='player')closePlayer();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#player').hidden)closePlayer();});
+
+route();
+</script>
+</body>
+</html>
