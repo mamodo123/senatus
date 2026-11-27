@@ -186,12 +186,16 @@ a.mat:hover{border-color:var(--red)}
 .dk.fs .dk-who{margin-top:0}
 .dk.fs .dk-who .name{font-size:min(4.2vw,6vh)}
 .dk.fs .dk-who .pos,.dk.fs .dk-who .team{font-size:min(1.6vw,2.4vh)}
-.dk.fs .clock{font-size:min(24vw,34vh);margin:0}
+.dk.fs .clock{font-size:min(26vw,34vh);margin:0}
+.dk.fs .dk-bar{width:100%}
+.marks span.grace{color:#FF9A90}
 .dk.fs .dk-state{font-size:min(2.6vw,4vh);min-height:0}
 .dk.fs .track{margin:0 auto;width:100%}
 .dk.fs .dk-hint{display:none}
 .dk.fs .dk-ctrl{margin-top:0}
-.dk.fs .dk-ctrl .btn{padding:min(1.2vh,10px) 18px}
+.dk.fs .dk-ctrl .btn{padding:min(1.1vh,9px) 16px;min-height:0;font-size:clamp(13px,1.25vw,15px)}
+.dk.fs .dk-ctrl{gap:8px}
+.dk.fs .dk-top .chip{min-height:0}
 .dk.fs .dk-keys{display:none}
 .dk.fs .order{grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:0}
 .dk.fs .order button{padding:min(1vh,8px) 8px;font-size:min(1.4vw,2vh)}
@@ -220,6 +224,7 @@ body.dk-open{overflow:hidden}
 .marks{position:relative;width:100%;max-width:760px;height:18px;margin:0 auto;font-size:12px;color:rgba(245,239,230,.6);font-family:var(--f-mono)}
 .marks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
 .marks span:first-child{transform:none}
+.marks span.grace{color:#FF9A90}
 .clock{cursor:text}
 .clock-edit{display:block;margin:14px auto 6px;width:min(100%,6.2ch);font:700 clamp(64px,12vw,150px) var(--f-body);text-align:center;background:rgba(255,255,255,.06);color:#fff;border:2px solid var(--gold);border-radius:16px;padding:0 8px;font-variant-numeric:tabular-nums}
 .dk.fs .clock-edit{font-size:min(20vw,28vh);margin:0 auto}
@@ -372,8 +377,11 @@ footer .foot a:hover{opacity:1;text-decoration:underline}
 footer .foot span{opacity:.75}
 footer .container.foot-base{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid rgba(244,239,231,.15);padding-block:18px 28px;font-size:13px;opacity:.75}
 footer .foot-base a{color:var(--cream)}
-[data-view]:not([hidden]){animation:viewin .35s ease both}
-@keyframes viewin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* só opacidade: transform num ancestral prenderia a tela cheia do Debatekeeper dentro da página */
+[data-view]:not([hidden]){animation:viewin .3s ease}
+@keyframes viewin{from{opacity:0}to{opacity:1}}
+body.dk-open [data-view]{animation:none!important}
+body.dk-open header.top,body.dk-open .demo{visibility:hidden}
 @media (prefers-reduced-motion:reduce){[data-view]:not([hidden]){animation:none}.person:hover,a.mat:hover,.vid:hover,a.tool:hover,.dark .card.house:hover{transform:none}}
 footer{background:var(--wine);color:var(--cream);margin-top:64px}
 
@@ -564,8 +572,8 @@ footer a{color:var(--cream)}
       <div class="clock" id="dk-clock" aria-live="off" title="Clique para editar o tempo">00:00</div>
       <div class="dk-state" id="dk-state" role="status">Tempo protegido</div>
       <div class="dk-hint" id="dk-hint">Clique no relógio para digitar o tempo exato.</div>
-      <div class="track" id="dk-track"><span class="cursor" id="dk-cursor"></span></div>
-      <div class="marks" id="dk-marks"></div>
+      <div class="dk-bar"><div class="track" id="dk-track"><span class="cursor" id="dk-cursor"></span></div>
+      <div class="marks" id="dk-marks"></div></div>
       <div class="dk-ctrl">
         <button class="btn" type="button" id="dk-prev">← Anterior</button>
         <button class="btn solid" type="button" id="dk-start">Iniciar</button>
@@ -1112,7 +1120,7 @@ function setMode(m){stopDK();DK.mode=m;$$('#dk [data-mode]').forEach(b=>b.setAtt
 function marksDK(){const len=L(),tot=len+GRACE+15;
   const segs=[[PROT,'#8A8076'],[len-2*PROT,'#3F9E6B'],[PROT,'#C9A04E'],[GRACE,'#D4554B'],[15,'#8F2A24']];
   $('#dk-track').innerHTML=segs.map(([w,c])=>`<i style="width:${w/tot*100}%;background:${c};opacity:.55"></i>`).join('')+'<span class="cursor" id="dk-cursor"></span>';
-  $('#dk-marks').innerHTML=[0,PROT,len-PROT,len,len+GRACE].map((v,k)=>`<span style="left:${v/tot*100}%;${k===4?'transform:translateX(-30%)':''}">${fmt(v).replace(/^0/,'')}</span>`).join('');}
+  $('#dk-marks').innerHTML=[0,PROT,len-PROT,len].map(v=>`<span style="left:${v/tot*100}%">${fmt(v).replace(/^0/,'')}</span>`).join('');}
 function renderDK(){
   const dk=$('#dk'),round=DK.mode==='round',s=SPEECHES[DK.i];
   dk.dataset.phase=round?phase(DK.t):phase(0);
