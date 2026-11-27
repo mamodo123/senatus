@@ -345,6 +345,19 @@ a.tool em{font-style:normal;font-weight:600;color:var(--red);font-size:14px;marg
 .dk{box-shadow:0 30px 60px -24px rgba(27,21,21,.55)}
 .mo-draw{box-shadow:0 30px 60px -24px rgba(92,15,18,.5);position:relative;overflow:hidden}
 main{min-height:calc(100vh - 360px)}
+.mo{padding:12px 16px;gap:16px}
+.mo-body{min-width:0}
+.mo p{margin:6px 0 0;font-size:15.5px;line-height:1.45}
+.mo .tags{gap:6px}
+.mo .tag{font-size:10.5px;padding:3px 9px}
+.mo .tag.t2{color:var(--wine)}
+.mo .tag.t3{background:#F3E6C9;color:#7A5A16}
+.mo details{margin-top:6px}
+.mo summary{list-style:none;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--red);font-weight:600;cursor:pointer}
+.mo summary::-webkit-details-marker{display:none}
+.mo .i{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1.5px solid currentColor;font:700 10px/1 var(--f-display)}
+.mo .info-txt{margin-top:6px;font-size:14px;color:var(--muted);background:var(--cream);border-radius:10px;padding:8px 12px}
+.mo-more{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 0 4px}
 footer{margin-top:96px;background:var(--wine)}
 footer .container.foot{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:32px;padding-block:56px 32px}
 @media (max-width:860px){footer .container.foot{grid-template-columns:1fr 1fr}}
@@ -1186,18 +1199,23 @@ $('#mo-prep').onclick=()=>{setMode('prep');DK.prepLeft=900;startDK();$('#dk').sc
 
 /* ---------- banco de moções ---------- */
 const MF={q:'',tema:new Set(),tipo:new Set(),dif:new Set(),info:false,camp:false};
-let mdCur=null,mdSeen=new Set();
+let mdCur=null,mdSeen=new Set(),moShown=10;const MO_PAGE=10;
 const TEMAS=[...new Set(MOCOES.map(m=>m.tema))], TIPOS=['Política pública','Valor','Lamenta','Preferência','Mundo alternativo','Ator','Apoia / opõe'];
 const norm=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function moFiltered(){const q=norm(MF.q.trim());return MOCOES.filter(m=>(!MF.tema.size||MF.tema.has(m.tema))&&(!MF.tipo.size||MF.tipo.has(m.tipo))&&(!MF.dif.size||MF.dif.has(String(m.dif)))&&(!MF.info||m.info)&&(!MF.camp||m.origem!=='Treino')&&(!q||norm(m.texto+' '+m.info+' '+m.tema).includes(q)));}
 function chipRow(el,vals,set,labels){el.innerHTML=vals.map((v,i)=>`<button class="chip" type="button" data-v="${esc(v)}" aria-pressed="${set.has(String(v))}">${esc(labels?labels[i]:v)} <span class="note">${MOCOES.filter(m=>String(el.id==='mf-tema'?m.tema:el.id==='mf-tipo'?m.tipo:m.dif)===String(v)).length}</span></button>`).join('');
-  el.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;set.has(v)?set.delete(v):set.add(v);renderMo();};}
+  el.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;set.has(v)?set.delete(v):set.add(v);moShown=MO_PAGE;renderMo();};}
 const difDots=d=>`<span class="dif"><b>${'●'.repeat(d)}${'○'.repeat(3-d)}</b> ${DIFS[d-1]}</span>`;
 function renderMo(){
   chipRow($('#mf-tema'),TEMAS,MF.tema);chipRow($('#mf-tipo'),TIPOS,MF.tipo);chipRow($('#mf-dif'),['1','2','3'],MF.dif,DIFS);
   $('#mf-info').setAttribute('aria-pressed',String(MF.info));$('#mf-camp').setAttribute('aria-pressed',String(MF.camp));
   const list=moFiltered();$('#mf-count').textContent=`${list.length} de ${MOCOES.length} moções`;
-  $('#mo-list').innerHTML=list.length?list.map(m=>`<article class="mo"><div><div class="tags"><span class="tag">${esc(m.tema)}</span><span class="tag" style="color:var(--wine)">${esc(m.tipo)}</span>${difDots(m.dif)}${m.origem!=='Treino'?`<span class="tag" style="background:#F3E6C9;color:#7A5A16">${esc(m.origem)}</span>`:''}</div><p>${esc(m.texto)}</p>${m.info?`<details><summary>Infoslide</summary>${esc(m.info)}</details>`:''}</div><div class="row"><button class="btn sm" type="button" data-pick="${m.id}">Usar esta</button></div></article>`).join(''):'<div class="empty">Nenhuma moção com esses filtros. Tire algum filtro ou limpe a busca.</div>';
+  const page=list.slice(0,moShown), rest=list.length-page.length;
+  $('#mo-list').innerHTML=list.length?page.map(m=>`<article class="mo"><div class="mo-body"><div class="tags"><span class="tag">${esc(m.tema)}</span><span class="tag t2">${esc(m.tipo)}</span>${difDots(m.dif)}${m.origem!=='Treino'?`<span class="tag t3">${esc(m.origem)}</span>`:''}</div><p>${esc(m.texto)}</p>${m.info?`<details><summary><span class="i" aria-hidden="true">i</span>Infoslide</summary><div class="info-txt">${esc(m.info)}</div></details>`:''}</div><button class="btn sm" type="button" data-pick="${m.id}">Usar esta</button></article>`).join('')+
+    `<div class="mo-more">${rest>0?`<span class="note">Mostrando ${page.length} de ${list.length}</span><button class="btn" type="button" id="mo-more">Mostrar mais ${Math.min(MO_PAGE,rest)}</button>`:list.length>MO_PAGE?`<span class="note">Todas as ${list.length} moções exibidas</span><button class="btn sm" type="button" id="mo-less">Recolher lista</button>`:''}</div>`
+    :'<div class="empty">Nenhuma moção com esses filtros. Tire algum filtro ou limpe a busca.</div>';
+  const more=$('#mo-more');if(more)more.onclick=()=>{moShown+=MO_PAGE;renderMo();};
+  const less=$('#mo-less');if(less)less.onclick=()=>{moShown=MO_PAGE;renderMo();$('#mo-list').scrollIntoView({behavior:'smooth',block:'start'});};
 }
 function showMo(m,note){mdCur=m;mdSeen.add(m.id);$('#md-three').hidden=true;$('#md-text').textContent=m.texto;$('#md-meta').textContent=`${m.tema} · ${m.tipo} · ${DIFS[m.dif-1]}${m.origem!=='Treino'?' · '+m.origem:''}`;
   const info=$('#md-info');info.hidden=!m.info;info.textContent=m.info?'Infoslide: '+m.info:'';$('#md-copy').disabled=false;$('#md-prep').disabled=false;$('#md-note').textContent=note||'';}
@@ -1213,10 +1231,10 @@ $('#md-3').onclick=()=>{const r=drawFrom(3);if(!r)return;mdCur=null;$('#md-copy'
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const m=MOCOES[+b.dataset.pick];showMo(m,'Moção escolhida.');$('#md').scrollIntoView({behavior:'smooth',block:'start'});});
 $('#md-copy').onclick=async()=>{if(!mdCur)return;const t=mdCur.texto+(mdCur.info?'\nInfoslide: '+mdCur.info:'');try{await navigator.clipboard.writeText(t);$('#md-note').textContent='Moção copiada.';}catch(e){const r=document.createRange();r.selectNodeContents($('#md-text'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('#md-note').textContent='Selecionada: use Ctrl+C.';}};
 $('#md-prep').onclick=()=>{if(!mdCur)return;$('#mo-text').textContent=mdCur.texto;const i=$('#mo-info');i.hidden=!mdCur.info;i.textContent=mdCur.info?'Infoslide: '+mdCur.info:'';location.hash='#debatekeeper';setTimeout(()=>{setMode('prep');DK.prepLeft=900;startDK();},50);};
-$('#mf-q').addEventListener('input',e=>{MF.q=e.target.value;renderMo();});
-$('#mf-info').onclick=()=>{MF.info=!MF.info;renderMo();};
-$('#mf-camp').onclick=()=>{MF.camp=!MF.camp;renderMo();};
-$('#mf-clear').onclick=()=>{MF.q='';$('#mf-q').value='';MF.tema.clear();MF.tipo.clear();MF.dif.clear();MF.info=false;MF.camp=false;renderMo();};
+$('#mf-q').addEventListener('input',e=>{MF.q=e.target.value;moShown=MO_PAGE;renderMo();});
+$('#mf-info').onclick=()=>{MF.info=!MF.info;moShown=MO_PAGE;renderMo();};
+$('#mf-camp').onclick=()=>{MF.camp=!MF.camp;moShown=MO_PAGE;renderMo();};
+$('#mf-clear').onclick=()=>{MF.q='';$('#mf-q').value='';MF.tema.clear();MF.tipo.clear();MF.dif.clear();MF.info=false;MF.camp=false;moShown=MO_PAGE;renderMo();};
 renderMo();
 
 /* ---------- player de vídeo embutido ----------
