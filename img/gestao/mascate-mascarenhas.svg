@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400">
+<defs><radialGradient id="bg" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#F0C445"/><stop offset="1" stop-color="#B68A00"/></radialGradient>
+<linearGradient id="mb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7F2E9"/><stop offset="1" stop-color="#D3C8B6"/></linearGradient></defs>
+<rect width="200" height="200" fill="url(#bg)"/>
+<circle cx="100" cy="100" r="92" fill="none" stroke="#ffffff" stroke-opacity=".18" stroke-width="2"/>
+<path d="M22 200 C30 158 62 142 100 142 C138 142 170 158 178 200 Z" fill="url(#mb)" stroke="#9C8F7C" stroke-width="1.5"/>
+<path d="M48 160 C80 168 110 186 132 200" fill="none" stroke="#9C8F7C" stroke-width="1.6" opacity=".7"/>
+<path d="M60 152 C88 162 118 182 140 200" fill="none" stroke="#9C8F7C" stroke-width="1.2" opacity=".55"/>
+<path d="M150 158 C142 170 140 186 142 200" fill="none" stroke="#9C8F7C" stroke-width="1.2" opacity=".55"/>
+<path d="M86 118 L86 146 Q100 152 114 146 L114 118 Z" fill="url(#mb)" stroke="#9C8F7C" stroke-width="1.2"/><ellipse cx="68" cy="96" rx="6" ry="10" fill="url(#mb)" stroke="#9C8F7C" stroke-width="1.2"/>
+<ellipse cx="132" cy="96" rx="6" ry="10" fill="url(#mb)" stroke="#9C8F7C" stroke-width="1.2"/>
+<ellipse cx="100" cy="92" rx="32" ry="38" fill="url(#mb)" stroke="#9C8F7C" stroke-width="1.5"/><path d="M84 92 q5 -4 10 0 M106 92 q5 -4 10 0" fill="none" stroke="#9C8F7C" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M82 84 q6 -4 13 -1 M105 83 q7 -3 13 1" fill="none" stroke="#9C8F7C" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M100 94 L97 108 Q100 111 104 108" fill="none" stroke="#9C8F7C" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M91 116 Q100 123 109 116" fill="none" stroke="#9C8F7C" stroke-width="1.8" stroke-linecap="round"/><path d="M86 112 Q93 106 100 110 Q107 106 114 112 Q107 114 100 112 Q93 114 86 112 Z" fill="#6B5440"/><path d="M64 74 Q62 44 104 42 Q146 44 140 66 Q132 74 64 74 Z" fill="#6B5A3E" stroke="#3E331F" stroke-width="2"/><path d="M64 74 Q100 82 142 70" fill="none" stroke="#3E331F" stroke-width="5" stroke-linecap="round"/><circle cx="150" cy="168" r="12" fill="#D4AF37" stroke="#9C7A1C" stroke-width="2"/><text x="150" y="173" font-family="Georgia,serif" font-size="14" font-weight="700" text-anchor="middle" fill="#9C7A1C">$</text>
+</svg>

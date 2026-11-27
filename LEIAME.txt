@@ -10,7 +10,7 @@ Clone do site atual (senatus.odoo.com) com cinco novidades:
 1. CONQUISTAS   Quadro de honra por ano, com contadores (títulos, finais, prêmios individuais,
                 internacionais) e filtro por nível. As três mais recentes aparecem na página inicial.
 2. GESTÃO       Presidência, diretoria e lideranças das casas, com cargo, curso e casa
-                (círculo com as iniciais na cor da casa; dá para trocar por foto).
+                (retratos ilustrados em estilo de busto romano, na cor da casa).
 3. FORMAÇÃO     19 vídeos reais do YouTube em 9 trilhas: Introdução ao BP, Adjudicação, Primeiras
                 falas, Extensões, Whips, Estratégia, Economia, Relações Internacionais e Finais do
                 Mundial (WUDC) para assistir. Ao clicar, o vídeo abre num player dentro do site.
