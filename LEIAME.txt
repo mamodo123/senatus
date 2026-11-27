@@ -5,7 +5,7 @@ Abra index.html com duplo clique (não precisa de servidor nem de internet, só 
 
 O QUE TEM
 ---------
-Clone do site atual (senatus.odoo.com) com cinco novidades:
+Clone do site atual (senatus.odoo.com) com seis novidades (BANCO DE MOÇÕES incluído):
 
 1. CONQUISTAS   Quadro de honra por ano, com contadores (títulos, finais, prêmios individuais,
                 internacionais) e filtro por nível. As três mais recentes aparecem na página inicial.
@@ -23,7 +23,13 @@ Clone do site atual (senatus.odoo.com) com cinco novidades:
                 - Corrigir o tempo: botões −10 s / +10 s (teclas − e +) ou clique no relógio
                   (ou tecla E) e digite o tempo, por exemplo 6:30 ou 630. Funciona também na
                   preparação. Para corrigir uma fala anterior, clique nela na lista das 8 falas.
-5. PSEL         Página do processo seletivo com o Diagrama de Pomps completo (arquivo psel.html).
+5. MOÇÕES       Banco com 109 moções em 15 temas. Filtros por tema, tipo (política pública, valor,
+                lamenta, preferência, mundo alternativo, ator, apoia/opõe), dificuldade, infoslide e
+                campeonato, mais busca por palavra. Sorteia uma ou três para escolher, sem repetir;
+                copia a moção ou leva direto para a preparação no Debatekeeper.
+                Para acrescentar moções: no index.html, procure "const BANCO" (tema, dificuldade 1 a 3,
+                texto, infoslide, origem).
+6. PSEL         Página do processo seletivo com o Diagrama de Pomps completo (arquivo psel.html).
 
 DADOS FICTÍCIOS
 ---------------
