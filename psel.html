@@ -176,6 +176,7 @@ summary{cursor:pointer;font-weight:700}
     <button class="btn" id="btn-start" type="button">Começar o teste</button>
     <button class="btn ghost" id="btn-resume" type="button" hidden>Continuar de onde parei</button>
   </div>
+  <p class="note" id="cfg-warn" hidden style="margin-top:16px;padding:10px 14px;border-radius:10px;background:var(--brand-soft)">Este navegador está usando uma configuração alterada no painel da comissão (fronteiras ou pesos diferentes do padrão), o que muda as casas indicadas. <button class="btn ghost sm" type="button" id="cfg-warn-reset">Voltar ao padrão</button></p>
 </section>
 
 <!-- QUIZ -->
@@ -772,7 +773,7 @@ function drawMap(cv,{post=null,me=null,pts=null}){
 /* ---------- Teste ---------- */
 let Q={answers:[],cur:null,pendA:null,view:null};
 function saveProg(){try{localStorage.setItem(LSPROG,JSON.stringify({answers:Q.answers,cur:Q.cur}));}catch(e){}}
-function loadProg(){try{const s=JSON.parse(localStorage.getItem(LSPROG)||'null');if(s&&Array.isArray(s.answers)&&s.answers.length&&s.answers.every(a=>BANK[a.i]))return s;}catch(e){}return null;}
+function loadProg(){try{const s=JSON.parse(localStorage.getItem(LSPROG)||'null');if(s&&Array.isArray(s.answers)&&s.answers.length&&s.answers.every(a=>BANK[a.i]&&Number.isInteger(a.a)&&a.a>=0&&a.a<BANK[a.i].opts.length))return s;}catch(e){}return null;}
 function clearProg(){try{localStorage.removeItem(LSPROG);}catch(e){}}
 
 function pickNext(){
@@ -847,7 +848,7 @@ function renderItem(){
   if(Q.pendA!=null){const f=box.querySelector('.followup .opt');if(f)f.focus({preventScroll:true});}
 }
 $('#q-box').addEventListener('click',e=>{
-  const btn=e.target.closest('button');if(!btn)return;const it=BANK[Q.cur];
+  const btn=e.target.closest('button[data-a],button[data-b]');if(!btn||Q.cur==null||!BANK[Q.cur])return;const it=BANK[Q.cur];
   if(btn.dataset.b!==undefined){commit(Q.pendA,btn.dataset.b==='none'?null:+btn.dataset.b);return;}
   const a=+btn.dataset.a;
   if(it.t==='P'&&it.opts[a].next){Q.pendA=a;renderItem();const f=$('#q-box .followup');if(f)f.scrollIntoView({behavior:'smooth',block:'nearest'});return;}
@@ -991,12 +992,14 @@ const VIEWS=['intro','quiz','result','metodo','comissao'];
 function show(v){VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);
   ['intro','metodo','comissao'].forEach(x=>$('#nav-'+x).setAttribute('aria-current',String(x===v||(x==='intro'&&(v==='quiz'||v==='result')))));
   $('#wrap').classList.toggle('wide',v==='comissao');
-  if(v==='intro')$('#btn-resume').hidden=!loadProg();
+  if(v==='intro'){$('#btn-resume').hidden=!loadProg();$('#cfg-warn').hidden=cfgIsDefault();}
   if(v==='comissao'){syncCtl();if(!$('#bank-table').innerHTML)renderBank();requestAnimationFrame(renderAdmin);}
   const want=v==='metodo'?'#metodo':v==='comissao'?'#comissao':'';if(location.hash!==want){try{history.replaceState(null,'',want||location.pathname+location.search);}catch(e){}}
 }
 document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const v=a.dataset.go;
   if(v==='intro'&&lastResult&&!$('#v-result').hidden)return show('result');show(v);}));
+function cfgIsDefault(){return Object.keys(CONFIG).every(k=>JSON.stringify(CFG[k])===JSON.stringify(CONFIG[k]));}
+$('#cfg-warn-reset').addEventListener('click',()=>{CFG=Object.assign({},CONFIG);saveCfg();$('#cfg-warn').hidden=true;});
 $('#btn-start').addEventListener('click',()=>startQuiz(false));
 $('#btn-resume').addEventListener('click',()=>startQuiz(true));
 $('#btn-back').addEventListener('click',goBack);
