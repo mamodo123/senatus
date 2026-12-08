@@ -1109,15 +1109,15 @@ function bell(n){if(!DK.sound)return;try{
   if(!DK.out){const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=6;comp.ratio.value=8;comp.attack.value=.002;comp.release.value=.25;
     const m=c.createGain();m.gain.value=1.6;comp.connect(m).connect(c.destination);DK.out=comp;}
   // sineta de metal: parciais inarmônicos de sino (hum, prime, terça, quinta, nominal...), cada um com decaimento próprio
-  const F=740,P=[[.5,.35,3.2],[1,1,2.6],[1.19,.55,2.0],[1.5,.45,1.7],[2,.8,1.5],[2.51,.35,1.0],[2.66,.3,.9],[3.01,.4,.8],[4.1,.25,.5],[5.43,.18,.35]];
-  for(let k=0;k<n;k++){const s=c.currentTime+.02+k*.42;
+  const F=1480,P=[[1,1,1.1],[1.19,.5,.8],[1.5,.4,.7],[2,.75,.6],[2.51,.3,.4],[2.66,.25,.35],[3.01,.3,.3],[4.1,.15,.2]];
+  for(let k=0;k<n;k++){const s=c.currentTime+.02+k*.2;
     for(const [r,a,d] of P)for(const det of [-1.5,1.5]){ // pares levemente desafinados dão o "brilho" que vibra
       const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=F*r+det;
-      g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(a*.22,s+.004);g.gain.exponentialRampToValueAtTime(.0001,s+d);
+      g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(a*.3,s+.003);g.gain.exponentialRampToValueAtTime(.0001,s+d);
       o.connect(g).connect(DK.out);o.start(s);o.stop(s+d+.05);}
     // batida do martelo: ruído curto e agudo
     const len=Math.floor(c.sampleRate*.03),buf=c.createBuffer(1,len,c.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len)**3;
-    const ns=c.createBufferSource(),hp=c.createBiquadFilter(),ng=c.createGain();ns.buffer=buf;hp.type='highpass';hp.frequency.value=2500;ng.gain.value=.9;
+    const ns=c.createBufferSource(),hp=c.createBiquadFilter(),ng=c.createGain();ns.buffer=buf;hp.type='highpass';hp.frequency.value=4000;ng.gain.value=1.1;
     ns.connect(hp).connect(ng).connect(DK.out);ns.start(s);}
 }catch(e){}}
 function phase(t){if(DK.mode==='prep')return DK.prepLeft<=60?'closing':'protected';const len=L();if(t<PROT)return 'protected';if(t<len-PROT)return 'poi';if(t<len)return 'closing';if(t<len+GRACE)return 'grace';return 'over';}
