@@ -363,6 +363,9 @@ main{min-height:calc(100vh - 360px)}
 .mo .i{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1.5px solid currentColor;font:700 10px/1 var(--f-display)}
 .mo .info-txt{margin-top:6px;font-size:14px;color:var(--muted);background:var(--cream);border-radius:10px;padding:8px 12px}
 .mo-more{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 0 4px}
+.dk-ring{display:inline-grid;place-items:center;min-width:44px;padding-inline:12px}
+.dk-ring:active svg{transform:rotate(-14deg)}
+.dk-ring svg{transition:transform .08s}
 footer{margin-top:96px;background:var(--wine)}
 footer .container.foot{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:32px;padding-block:56px 32px}
 @media (max-width:860px){footer .container.foot{grid-template-columns:1fr 1fr}}
@@ -582,11 +585,13 @@ footer a{color:var(--cream)}
         <button class="btn" type="button" id="dk-minus" aria-label="Tirar 10 segundos">−10 s</button>
         <button class="btn" type="button" id="dk-plus" aria-label="Somar 10 segundos">+10 s</button>
         <button class="btn" type="button" id="dk-reset">Zerar fala</button>
+        <button class="btn dk-ring" type="button" id="dk-ring" aria-label="Tocar a sineta" title="Tocar a sineta (S)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v2"/><path d="M10 4h4"/><path d="M4 17a8 8 0 0 1 16 0"/><path d="M2.5 17h19v2.5h-19z"/></svg></button>
         <button class="btn" type="button" id="dk-sound" aria-pressed="true">Som ligado</button>
+        <button class="btn" type="button" id="dk-tone" title="Trocar o timbre da sineta">Sineta: hotel</button>
         <button class="btn" type="button" id="dk-full">Tela cheia</button>
       </div>
       <div class="dk-keys">Atalhos: <kbd>espaço</kbd> iniciar/pausar · <kbd>→</kbd> próxima · <kbd>←</kbd> anterior · <kbd>P</kbd> POI · <kbd>R</kbd> zerar · <kbd>−</kbd> <kbd>+</kbd> 10 s · <kbd>E</kbd> editar tempo · <kbd>F</kbd> tela cheia</div>
-      <div class="dk-keys">Sineta (padrão BP): 1 toque em 1:00 e 6:00 · 2 toques em 7:00 · 3 toques em 7:15 · <kbd>S</kbd> testar o som</div>
+      <div class="dk-keys">Sineta (padrão BP): 1 toque em 1:00 e 6:00 · 2 toques em 7:00 · 3 toques em 7:15 · <kbd>S</kbd> ou o botão do sino tocam a sineta na hora</div>
       <div class="order" id="dk-order"></div>
     </div>
 
@@ -1099,25 +1104,28 @@ const SPEECHES=[
  {pos:'Whip do Governo',bench:2},{pos:'Whip da Oposição',bench:3}];
 const BENCHES=['Governo de Abertura','Oposição de Abertura','Governo de Fechamento','Oposição de Fechamento'];
 const BENCH_SHORT=['1º Gov','1ª Op','2º Gov','2ª Op'];
-const DK={mode:'round',len:7,i:0,t:0,running:false,last:0,sound:true,pois:Array(8).fill(0),times:Array(8).fill(null),teams:['','','',''],names:Array(8).fill(''),prepLeft:900,lock:null,ctx:null,out:null};
-try{const s=JSON.parse(localStorage.getItem('senatus-dk')||'null');if(s){DK.teams=s.teams||DK.teams;DK.names=s.names||DK.names;DK.len=s.len||7;DK.sound=s.sound!==false;}}catch(e){}
-const saveDK=()=>{try{localStorage.setItem('senatus-dk',JSON.stringify({teams:DK.teams,names:DK.names,len:DK.len,sound:DK.sound}));}catch(e){}};
+const DK={mode:'round',len:7,i:0,t:0,running:false,last:0,sound:true,pois:Array(8).fill(0),times:Array(8).fill(null),teams:['','','',''],names:Array(8).fill(''),prepLeft:900,lock:null,ctx:null,out:null,tone:'hotel'};
+try{const s=JSON.parse(localStorage.getItem('senatus-dk')||'null');if(s){DK.teams=s.teams||DK.teams;DK.names=s.names||DK.names;DK.len=s.len||7;DK.sound=s.sound!==false;if(s.tone)DK.tone=s.tone;}}catch(e){}
+const saveDK=()=>{try{localStorage.setItem('senatus-dk',JSON.stringify({teams:DK.teams,names:DK.names,len:DK.len,sound:DK.sound,tone:DK.tone}));}catch(e){}};
 const L=()=>DK.len*60, PROT=60, GRACE=15;
 const fmt=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
-function bell(n){if(!DK.sound)return;try{
+function bell(n,force){if(!DK.sound&&!force)return;try{
   DK.ctx=DK.ctx||new(window.AudioContext||window.webkitAudioContext)();const c=DK.ctx;if(c.state==='suspended')c.resume();
   if(!DK.out){const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=6;comp.ratio.value=8;comp.attack.value=.002;comp.release.value=.25;
     const m=c.createGain();m.gain.value=1.6;comp.connect(m).connect(c.destination);DK.out=comp;}
   // sineta de metal: parciais inarmônicos de sino (hum, prime, terça, quinta, nominal...), cada um com decaimento próprio
-  const F=1480,P=[[1,1,1.1],[1.19,.5,.8],[1.5,.4,.7],[2,.75,.6],[2.51,.3,.4],[2.66,.25,.35],[3.01,.3,.3],[4.1,.15,.2]];
-  for(let k=0;k<n;k++){const s=c.currentTime+.02+k*.2;
-    for(const [r,a,d] of P)for(const det of [-1.5,1.5]){ // pares levemente desafinados dão o "brilho" que vibra
+  // "hotel": sineta de balcão (cúpula de metal batida por mola): agudíssima, parciais de placa, ataque seco
+  const T=DK.tone==='classica'?{F:1480,P:[[1,1,1.1],[1.19,.5,.8],[1.5,.4,.7],[2,.75,.6],[2.51,.3,.4],[2.66,.25,.35],[3.01,.3,.3],[4.1,.15,.2]],det:1.5,amp:.3,gap:.2,hp:4000,click:1.1}
+    :{F:2450,P:[[1,1,1.9],[1.006,.7,1.9],[2.74,.55,1.0],[5.38,.3,.45],[8.9,.14,.22]],det:3,amp:.42,gap:.16,hp:5500,click:1.5};
+  const F=T.F,P=T.P;
+  for(let k=0;k<n;k++){const s=c.currentTime+.02+k*T.gap;
+    for(const [r,a,d] of P)for(const det of [-T.det,T.det]){ // pares levemente desafinados dão o "brilho" que vibra
       const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=F*r+det;
-      g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(a*.3,s+.003);g.gain.exponentialRampToValueAtTime(.0001,s+d);
+      g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(a*T.amp,s+.002);g.gain.exponentialRampToValueAtTime(.0001,s+d);
       o.connect(g).connect(DK.out);o.start(s);o.stop(s+d+.05);}
     // batida do martelo: ruído curto e agudo
     const len=Math.floor(c.sampleRate*.03),buf=c.createBuffer(1,len,c.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len)**3;
-    const ns=c.createBufferSource(),hp=c.createBiquadFilter(),ng=c.createGain();ns.buffer=buf;hp.type='highpass';hp.frequency.value=4000;ng.gain.value=1.1;
+    const ns=c.createBufferSource(),hp=c.createBiquadFilter(),ng=c.createGain();ns.buffer=buf;hp.type='highpass';hp.frequency.value=T.hp;ng.gain.value=T.click;
     ns.connect(hp).connect(ng).connect(DK.out);ns.start(s);}
 }catch(e){}}
 function phase(t){if(DK.mode==='prep')return DK.prepLeft<=60?'closing':'protected';const len=L();if(t<PROT)return 'protected';if(t<len-PROT)return 'poi';if(t<len)return 'closing';if(t<len+GRACE)return 'grace';return 'over';}
@@ -1148,7 +1156,7 @@ function renderDK(){
   const tot=L()+GRACE+15;const cur=$('#dk-cursor');if(cur)cur.style.left=round?Math.min(100,DK.t/tot*100)+'%':Math.min(100,(900-DK.prepLeft)/900*100)+'%';
   $('#dk-start').textContent=DK.running?'Pausar':(round&&DK.t>0)||(!round&&DK.prepLeft<900&&DK.prepLeft>0)?'Continuar':'Iniciar';
   $('#dk-poin').textContent=DK.pois[DK.i];$('#dk-poi').disabled=!round;$('#dk-prev').disabled=!round||DK.i===0;$('#dk-next').disabled=!round||DK.i===7;
-  $('#dk-sound').textContent=DK.sound?'Som ligado':'Som desligado';$('#dk-sound').setAttribute('aria-pressed',String(DK.sound));
+  $('#dk-sound').textContent=DK.sound?'Som ligado':'Som desligado';$('#dk-tone').textContent='Sineta: '+(DK.tone==='hotel'?'hotel':'clássica');$('#dk-sound').setAttribute('aria-pressed',String(DK.sound));
   $$('#dk [data-len]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.len===DK.len)));
   $('#dk-order').innerHTML=SPEECHES.map((sp,k)=>{const t=DK.times[k];return `<button type="button" data-go="${k}" aria-current="${round&&k===DK.i}"><small>${k+1} · ${BENCH_SHORT[sp.bench]}</small>${esc(DK.names[k]||sp.pos)}<br><span class="t ${t!=null&&t>L()+GRACE?'over':''}">${t!=null?fmt(t):'—'}</span></button>`;}).join('');
   $('#dk-log').innerHTML=SPEECHES.map((sp,k)=>{const t=DK.times[k];const st=t==null?'—':t<L()-30?'Curta':t<=L()+GRACE?'No tempo':'Excedeu';return `<tr><td>${k+1}</td><td>${esc(sp.pos)} <span class="note">(${BENCH_SHORT[sp.bench]}${DK.teams[sp.bench]?' · '+esc(DK.teams[sp.bench]):''})</span></td><td>${esc(DK.names[k]||'—')}</td><td>${t!=null?fmt(t):'—'}</td><td style="color:${st==='Excedeu'?'var(--bad)':st==='No tempo'?'var(--ok)':'inherit'}">${st}</td><td>${DK.pois[k]}</td></tr>`;}).join('');
@@ -1175,6 +1183,8 @@ function editClock(){if($('#dk-edit'))return;const was=DK.running;stopDK();const
   inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')finish(true);if(e.key==='Escape')finish(false);});
   inp.addEventListener('blur',()=>finish(true));}
 $('#dk-clock').addEventListener('click',editClock);
+$('#dk-ring').onclick=()=>bell(1,true);
+$('#dk-tone').onclick=()=>{DK.tone=DK.tone==='hotel'?'classica':'hotel';saveDK();renderDK();bell(1,true);};
 $('#dk-sound').onclick=()=>{DK.sound=!DK.sound;saveDK();renderDK();if(DK.sound)bell(1);};
 /* Tela cheia: o relógio vira uma camada que ocupa a janela (funciona em qualquer navegador);
    quando o navegador permite, também esconde as barras dele. Esc ou o botão saem. */
@@ -1198,7 +1208,7 @@ document.addEventListener('keydown',e=>{if($('#v-debatekeeper').hidden)return;if
   else if(e.key==='f'||e.key==='F')$('#dk-full').click();
   else if(e.key==='-'||e.key==='_')$('#dk-minus').click();
   else if(e.key==='+'||e.key==='=')$('#dk-plus').click();
-  else if(e.key==='s'||e.key==='S'){const was=DK.sound;DK.sound=true;bell(1);DK.sound=was;}
+  else if(e.key==='s'||e.key==='S')bell(1,true);
   else if(e.key==='e'||e.key==='E'){e.preventDefault();editClock();}});
 marksDK();renderTeams();renderDK();
 
