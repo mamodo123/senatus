@@ -586,6 +586,7 @@ footer a{color:var(--cream)}
         <button class="btn" type="button" id="dk-full">Tela cheia</button>
       </div>
       <div class="dk-keys">Atalhos: <kbd>espaço</kbd> iniciar/pausar · <kbd>→</kbd> próxima · <kbd>←</kbd> anterior · <kbd>P</kbd> POI · <kbd>R</kbd> zerar · <kbd>−</kbd> <kbd>+</kbd> 10 s · <kbd>E</kbd> editar tempo · <kbd>F</kbd> tela cheia</div>
+      <div class="dk-keys">Sineta (padrão BP): 1 toque em 1:00 e 6:00 · 2 toques em 7:00 · 3 toques em 7:15 · <kbd>S</kbd> testar o som</div>
       <div class="order" id="dk-order"></div>
     </div>
 
@@ -1098,12 +1099,27 @@ const SPEECHES=[
  {pos:'Whip do Governo',bench:2},{pos:'Whip da Oposição',bench:3}];
 const BENCHES=['Governo de Abertura','Oposição de Abertura','Governo de Fechamento','Oposição de Fechamento'];
 const BENCH_SHORT=['1º Gov','1ª Op','2º Gov','2ª Op'];
-const DK={mode:'round',len:7,i:0,t:0,running:false,last:0,sound:true,pois:Array(8).fill(0),times:Array(8).fill(null),teams:['','','',''],names:Array(8).fill(''),prepLeft:900,lock:null,ctx:null};
+const DK={mode:'round',len:7,i:0,t:0,running:false,last:0,sound:true,pois:Array(8).fill(0),times:Array(8).fill(null),teams:['','','',''],names:Array(8).fill(''),prepLeft:900,lock:null,ctx:null,out:null};
 try{const s=JSON.parse(localStorage.getItem('senatus-dk')||'null');if(s){DK.teams=s.teams||DK.teams;DK.names=s.names||DK.names;DK.len=s.len||7;DK.sound=s.sound!==false;}}catch(e){}
 const saveDK=()=>{try{localStorage.setItem('senatus-dk',JSON.stringify({teams:DK.teams,names:DK.names,len:DK.len,sound:DK.sound}));}catch(e){}};
 const L=()=>DK.len*60, PROT=60, GRACE=15;
 const fmt=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
-function bell(n){if(!DK.sound)return;try{DK.ctx=DK.ctx||new(window.AudioContext||window.webkitAudioContext)();const c=DK.ctx;for(let k=0;k<n;k++){const o=c.createOscillator(),g=c.createGain(),s=c.currentTime+k*.32;o.type='sine';o.frequency.value=1046;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.45,s+.01);g.gain.exponentialRampToValueAtTime(.001,s+.28);o.connect(g).connect(c.destination);o.start(s);o.stop(s+.3);}}catch(e){}}
+function bell(n){if(!DK.sound)return;try{
+  DK.ctx=DK.ctx||new(window.AudioContext||window.webkitAudioContext)();const c=DK.ctx;if(c.state==='suspended')c.resume();
+  if(!DK.out){const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=6;comp.ratio.value=8;comp.attack.value=.002;comp.release.value=.25;
+    const m=c.createGain();m.gain.value=1.6;comp.connect(m).connect(c.destination);DK.out=comp;}
+  // sineta de metal: parciais inarmônicos de sino (hum, prime, terça, quinta, nominal...), cada um com decaimento próprio
+  const F=740,P=[[.5,.35,3.2],[1,1,2.6],[1.19,.55,2.0],[1.5,.45,1.7],[2,.8,1.5],[2.51,.35,1.0],[2.66,.3,.9],[3.01,.4,.8],[4.1,.25,.5],[5.43,.18,.35]];
+  for(let k=0;k<n;k++){const s=c.currentTime+.02+k*.42;
+    for(const [r,a,d] of P)for(const det of [-1.5,1.5]){ // pares levemente desafinados dão o "brilho" que vibra
+      const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=F*r+det;
+      g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(a*.22,s+.004);g.gain.exponentialRampToValueAtTime(.0001,s+d);
+      o.connect(g).connect(DK.out);o.start(s);o.stop(s+d+.05);}
+    // batida do martelo: ruído curto e agudo
+    const len=Math.floor(c.sampleRate*.03),buf=c.createBuffer(1,len,c.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len)**3;
+    const ns=c.createBufferSource(),hp=c.createBiquadFilter(),ng=c.createGain();ns.buffer=buf;hp.type='highpass';hp.frequency.value=2500;ng.gain.value=.9;
+    ns.connect(hp).connect(ng).connect(DK.out);ns.start(s);}
+}catch(e){}}
 function phase(t){if(DK.mode==='prep')return DK.prepLeft<=60?'closing':'protected';const len=L();if(t<PROT)return 'protected';if(t<len-PROT)return 'poi';if(t<len)return 'closing';if(t<len+GRACE)return 'grace';return 'over';}
 const PHASE_TXT={protected:'Tempo protegido',poi:'POIs liberados',closing:'Tempo protegido · encerre',grace:'Tempo esgotado · tolerância de 15 s',over:'Encerre o discurso!'};
 function crossed(a,b,x){return a<x&&b>=x;}
@@ -1159,7 +1175,7 @@ function editClock(){if($('#dk-edit'))return;const was=DK.running;stopDK();const
   inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')finish(true);if(e.key==='Escape')finish(false);});
   inp.addEventListener('blur',()=>finish(true));}
 $('#dk-clock').addEventListener('click',editClock);
-$('#dk-sound').onclick=()=>{DK.sound=!DK.sound;saveDK();renderDK();};
+$('#dk-sound').onclick=()=>{DK.sound=!DK.sound;saveDK();renderDK();if(DK.sound)bell(1);};
 /* Tela cheia: o relógio vira uma camada que ocupa a janela (funciona em qualquer navegador);
    quando o navegador permite, também esconde as barras dele. Esc ou o botão saem. */
 function setFull(on){$('#dk').classList.toggle('fs',on);document.body.classList.toggle('dk-open',on);$('#dk-full').textContent=on?'Sair da tela cheia':'Tela cheia';
@@ -1182,6 +1198,7 @@ document.addEventListener('keydown',e=>{if($('#v-debatekeeper').hidden)return;if
   else if(e.key==='f'||e.key==='F')$('#dk-full').click();
   else if(e.key==='-'||e.key==='_')$('#dk-minus').click();
   else if(e.key==='+'||e.key==='=')$('#dk-plus').click();
+  else if(e.key==='s'||e.key==='S'){const was=DK.sound;DK.sound=true;bell(1);DK.sound=was;}
   else if(e.key==='e'||e.key==='E'){e.preventDefault();editClock();}});
 marksDK();renderTeams();renderDK();
 
