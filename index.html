@@ -204,6 +204,45 @@ a.mat:hover{border-color:var(--red)}
 .dk.fs .order button{padding:min(1vh,8px) 8px;font-size:min(1.4vw,2vh)}
 .dk.fs .order button small{font-size:min(1.1vw,1.6vh)}
 body.dk-open{overflow:hidden}
+/* tela cheia no celular em pé: sem a fileira de 8 falas (minúscula), nome e estado maiores */
+@media (max-width:640px) and (orientation:portrait){
+  .dk.fs{justify-content:space-evenly}
+  .dk.fs .order{display:none}
+  .dk.fs .dk-who .name{font-size:7.5vw}
+  .dk.fs .dk-who .pos,.dk.fs .dk-who .team{font-size:3.2vw}
+  .dk.fs .dk-state{font-size:4.6vw}
+  .dk.fs .dk-play{width:96px;height:96px}
+  .dk.fs .dk-play svg{width:34px;height:34px}
+  .dk.fs .dk-nav{width:54px;height:54px}
+  .dk.fs .dk-grp .btn{min-height:44px;font-size:14px}
+}
+/* tela cheia com o celular deitado (pouca altura): relógio à esquerda, controles à direita */
+@media (max-height:520px) and (orientation:landscape){
+  .dk.fs{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr auto auto auto 1fr;grid-template-areas:"top top" ". ctrl" "who ctrl" "clock ctrl" "state ctrl" "bar ctrl";column-gap:4vw;row-gap:4px;align-items:center}
+  .dk.fs .dk-top{grid-area:top}
+  .dk.fs .dk-who{grid-area:who}
+  .dk.fs .clock,.dk.fs .clock-edit{grid-area:clock;font-size:min(15vw,30vh)}
+  .dk.fs .dk-state{grid-area:state;font-size:min(2.6vw,5vh)}
+  .dk.fs .dk-bar{grid-area:bar;align-self:start}
+  .dk.fs .dk-who .name{font-size:min(3.4vw,7vh)}
+  .dk.fs .dk-who .pos,.dk.fs .dk-who .team{font-size:min(1.5vw,3vh)}
+  .dk.fs .dk-ctrl{grid-area:2/2/7/3;flex-direction:column;flex-wrap:nowrap;gap:10px;align-self:center}
+  .dk.fs .dk-main{gap:16px}
+  .dk.fs .dk-play{width:68px;height:68px}
+  .dk.fs .dk-play span{display:none}
+  .dk.fs .dk-play svg{width:30px;height:30px}
+  .dk.fs .dk-nav{width:46px;height:46px}
+  .dk.fs .dk-tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(330px,42vw)}
+  .dk.fs .g-time,.dk.fs .g-bell{grid-column:1/-1}
+  .dk.fs .g-bell{order:2}
+  .dk.fs .dk-grp{display:flex;width:100%}
+  .dk.fs .dk-grp .btn{flex:1;min-height:36px;padding:0 6px;font-size:13px;gap:5px}
+  .dk.fs .dk-sel select{min-height:36px;padding:0 26px 0 10px}
+  .dk.fs .dk-sel::after{right:10px}
+  .dk.fs .order,.dk.fs .dk-hint,.dk.fs .dk-keys{display:none}
+  .dk.fs .marks span:first-child{display:none}
+  .dk.fs .dk-top .chip{padding:4px 12px;font-size:12px}
+}
 .dk-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
 .dk-modes{display:flex;gap:6px;flex-wrap:wrap}
 .dk .chip{background:transparent;color:#F5EFE6;border-color:rgba(245,239,230,.3)}
